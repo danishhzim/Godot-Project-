@@ -1,0 +1,35 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/characters/ice_wizard/projectile/flight/flight_0.png" id="1_fl_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/ice_wizard/projectile/flight/flight_1.png" id="2_fl_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/ice_wizard/projectile/flight/flight_2.png" id="3_fl_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/ice_wizard/projectile/flight/flight_3.png" id="4_fl_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/ice_wizard/projectile/flight/flight_4.png" id="5_fl_4"]
+[ext_resource type="Texture2D" path="res://assets/characters/ice_wizard/projectile/impact/impact_0.png" id="6_im_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/ice_wizard/projectile/impact/impact_1.png" id="7_im_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/ice_wizard/projectile/impact/impact_2.png" id="8_im_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/ice_wizard/projectile/impact/impact_3.png" id="9_im_3"]
+
+[resource]
+animations = [{
+"frames": [
+{"duration": 1.0, "texture": ExtResource("1_fl_0")},
+{"duration": 1.0, "texture": ExtResource("2_fl_1")},
+{"duration": 1.0, "texture": ExtResource("3_fl_2")},
+{"duration": 1.0, "texture": ExtResource("4_fl_3")},
+{"duration": 1.0, "texture": ExtResource("5_fl_4")}
+],
+"loop": true,
+"name": &"flight",
+"speed": 10.0
+}, {
+"frames": [
+{"duration": 1.0, "texture": ExtResource("6_im_0")},
+{"duration": 1.0, "texture": ExtResource("7_im_1")},
+{"duration": 1.0, "texture": ExtResource("8_im_2")},
+{"duration": 1.0, "texture": ExtResource("9_im_3")}
+],
+"loop": false,
+"name": &"impact",
+"speed": 10.0
+}]

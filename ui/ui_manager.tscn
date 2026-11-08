@@ -1,6 +1,9 @@
 [gd_scene format=3 uid="uid://dbvigbd2w5xmq"]
 
 [ext_resource type="Script" uid="uid://5nrrh8bqsl5m" path="res://ui/ui_manager.gd" id="1_uimanager"]
+[ext_resource type="Texture2D" uid="uid://bqkotsixdhn77" path="res://assets/world_map/Frame 2 (1).png" id="2_master_map"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_map_scroll"]
 
 [node name="UIManager" type="Control" unique_id=45307181]
 editor_description = "Scene-root Control: viewport is the parent. Warning is normal. Children still layout under this node."
@@ -155,7 +158,9 @@ layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="EmailLabel" type="Label" parent="AuthScreen/Margin/Layout/AuthPanel/FormMargin/Form" unique_id=2135601569]
+unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/font_color = Color(0.109804, 0.168627, 0.141176, 1)
 text = "Email:"
 
 [node name="EmailField" type="LineEdit" parent="AuthScreen/Margin/Layout/AuthPanel/FormMargin/Form" unique_id=1695778363]
@@ -169,7 +174,9 @@ layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="UsernameLabel" type="Label" parent="AuthScreen/Margin/Layout/AuthPanel/FormMargin/Form/UsernameRow" unique_id=1473246622]
+unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/font_color = Color(0.109804, 0.168627, 0.141176, 1)
 text = "Username:"
 
 [node name="UsernameField" type="LineEdit" parent="AuthScreen/Margin/Layout/AuthPanel/FormMargin/Form/UsernameRow" unique_id=2146468124]
@@ -177,8 +184,17 @@ unique_name_in_owner = true
 layout_mode = 2
 placeholder_text = "Your name"
 
-[node name="PasswordLabel" type="Label" parent="AuthScreen/Margin/Layout/AuthPanel/FormMargin/Form" unique_id=161615946]
+[node name="UsernameNotice" type="Label" parent="AuthScreen/Margin/Layout/AuthPanel/FormMargin/Form" unique_id=572804123]
+unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/font_color = Color(0.760784, 0.231373, 0.231373, 1)
+text = "Choose carefully: your username cannot be changed after registration."
+autowrap_mode = 2
+
+[node name="PasswordLabel" type="Label" parent="AuthScreen/Margin/Layout/AuthPanel/FormMargin/Form" unique_id=161615946]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.109804, 0.168627, 0.141176, 1)
 text = "Password:"
 
 [node name="PasswordField" type="LineEdit" parent="AuthScreen/Margin/Layout/AuthPanel/FormMargin/Form" unique_id=314476102]
@@ -264,6 +280,7 @@ grow_vertical = 2
 
 [node name="HeaderBar" type="ColorRect" parent="AppShell" unique_id=1442275844]
 unique_name_in_owner = true
+z_index = 20
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -288,6 +305,7 @@ layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="TitleBlock" type="VBoxContainer" parent="AppShell/HeaderBar/HeaderMargin/HeaderRow" unique_id=1424372691]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = -4
@@ -304,12 +322,13 @@ layout_mode = 2
 text = "Conquest"
 
 [node name="ContentHost" type="Control" parent="AppShell" unique_id=828674155]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = 168.0
-offset_bottom = -100.0
+offset_bottom = -96.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -324,6 +343,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="LeaderboardsBlock" type="VBoxContainer" parent="AppShell/ContentHost/MenusPage" unique_id=560285998]
+unique_name_in_owner = true
 layout_mode = 0
 offset_left = 597.0
 offset_top = -148.0
@@ -374,15 +394,18 @@ theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 24
 
 [node name="MenusScroll" type="ScrollContainer" parent="AppShell/ContentHost/MenusPage/MenusMargin/MenusCard/MenusInner" unique_id=1953449275]
+unique_name_in_owner = true
 layout_mode = 2
 horizontal_scroll_mode = 0
 
 [node name="MenusList" type="VBoxContainer" parent="AppShell/ContentHost/MenusPage/MenusMargin/MenusCard/MenusInner/MenusScroll" unique_id=576375365]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 18
 
 [node name="MenusHeading" type="Label" parent="AppShell/ContentHost/MenusPage/MenusMargin/MenusCard/MenusInner/MenusScroll/MenusList" unique_id=1653408539]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 28
@@ -417,7 +440,6 @@ text = "Quit"
 
 [node name="PlayPage" type="Control" parent="AppShell/ContentHost" unique_id=611591086]
 unique_name_in_owner = true
-visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -432,15 +454,15 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 20
-theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 16
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
 
 [node name="PlayCard" type="ColorRect" parent="AppShell/ContentHost/PlayPage/PlayMargin" unique_id=326096394]
 unique_name_in_owner = true
 layout_mode = 2
-color = Color(1, 0.972549, 0.909804, 1)
+color = Color(0.113725, 0.168627, 0.141176, 1)
 
 [node name="PlayInner" type="MarginContainer" parent="AppShell/ContentHost/PlayPage/PlayMargin/PlayCard" unique_id=460905316]
 layout_mode = 1
@@ -449,154 +471,51 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 16
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
 
 [node name="PlayScroll" type="ScrollContainer" parent="AppShell/ContentHost/PlayPage/PlayMargin/PlayCard/PlayInner" unique_id=1175042195]
+unique_name_in_owner = true
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_map_scroll")
 horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
 
 [node name="PlayList" type="VBoxContainer" parent="AppShell/ContentHost/PlayPage/PlayMargin/PlayCard/PlayInner/PlayScroll" unique_id=127687997]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 16
+theme_override_constants/separation = 0
 
-[node name="PlayHeading" type="Label" parent="AppShell/ContentHost/PlayPage/PlayMargin/PlayCard/PlayInner/PlayScroll/PlayList" unique_id=1448206914]
+[node name="MapContent" type="Control" parent="AppShell/ContentHost/PlayPage/PlayMargin/PlayCard/PlayInner/PlayScroll/PlayList" unique_id=1082064582]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 26
-text = "Select a topic"
-
-[node name="TopicPicker" type="VBoxContainer" parent="AppShell/ContentHost/PlayPage/PlayMargin/PlayCard/PlayInner/PlayScroll/PlayList" unique_id=1924383695]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="TopicHint" type="Label" parent="AppShell/ContentHost/PlayPage/PlayMargin/PlayCard/PlayInner/PlayScroll/PlayList/TopicPicker" unique_id=87068969]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Choose a topic to begin"
-
-[node name="TopicGrid" type="GridContainer" parent="AppShell/ContentHost/PlayPage/PlayMargin/PlayCard/PlayInner/PlayScroll/PlayList/TopicPicker" unique_id=617949992]
-unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12000)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/h_separation = 14
-theme_override_constants/v_separation = 14
-columns = 2
+mouse_filter = 1
 
-[node name="QuizPanel" type="VBoxContainer" parent="AppShell/ContentHost/PlayPage/PlayMargin/PlayCard/PlayInner/PlayScroll/PlayList" unique_id=1304157703]
+[node name="MapArtwork" type="TextureRect" parent="AppShell/ContentHost/PlayPage/PlayMargin/PlayCard/PlayInner/PlayScroll/PlayList/MapContent" unique_id=33161744]
 unique_name_in_owner = true
-visible = false
-layout_mode = 2
-theme_override_constants/separation = 14
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_master_map")
+expand_mode = 1
 
-[node name="QuestionProgress" type="Label" parent="AppShell/ContentHost/PlayPage/PlayMargin/PlayCard/PlayInner/PlayScroll/PlayList/QuizPanel" unique_id=421]
+[node name="StageNodes" type="Control" parent="AppShell/ContentHost/PlayPage/PlayMargin/PlayCard/PlayInner/PlayScroll/PlayList/MapContent" unique_id=2098956518]
 unique_name_in_owner = true
-layout_mode = 2
-text = "Question 1 of 10     Score: 0"
-horizontal_alignment = 1
-
-[node name="QuestionInstruction" type="Label" parent="AppShell/ContentHost/PlayPage/PlayMargin/PlayCard/PlayInner/PlayScroll/PlayList/QuizPanel" unique_id=422]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Choose the correct English meaning"
-horizontal_alignment = 1
-
-[node name="QuestionMandarin" type="Label" parent="AppShell/ContentHost/PlayPage/PlayMargin/PlayCard/PlayInner/PlayScroll/PlayList/QuizPanel" unique_id=423]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 56
-text = "你好"
-horizontal_alignment = 1
-
-[node name="QuestionPrompt" type="Label" parent="AppShell/ContentHost/PlayPage/PlayMargin/PlayCard/PlayInner/PlayScroll/PlayList/QuizPanel" unique_id=424]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.117647, 0.419608, 0.345098, 1)
-theme_override_font_sizes/font_size = 28
-text = "nǐ hǎo"
-horizontal_alignment = 1
-
-[node name="AnswerButtons" type="GridContainer" parent="AppShell/ContentHost/PlayPage/PlayMargin/PlayCard/PlayInner/PlayScroll/PlayList/QuizPanel" unique_id=425]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/h_separation = 10
-theme_override_constants/v_separation = 10
-columns = 2
-
-[node name="Answer1" type="Button" parent="AppShell/ContentHost/PlayPage/PlayMargin/PlayCard/PlayInner/PlayScroll/PlayList/QuizPanel/AnswerButtons" unique_id=426]
-layout_mode = 2
-text = "Choice 1"
-
-[node name="Answer2" type="Button" parent="AppShell/ContentHost/PlayPage/PlayMargin/PlayCard/PlayInner/PlayScroll/PlayList/QuizPanel/AnswerButtons" unique_id=427]
-layout_mode = 2
-text = "Choice 2"
-
-[node name="Answer3" type="Button" parent="AppShell/ContentHost/PlayPage/PlayMargin/PlayCard/PlayInner/PlayScroll/PlayList/QuizPanel/AnswerButtons" unique_id=428]
-layout_mode = 2
-text = "Choice 3"
-
-[node name="Answer4" type="Button" parent="AppShell/ContentHost/PlayPage/PlayMargin/PlayCard/PlayInner/PlayScroll/PlayList/QuizPanel/AnswerButtons" unique_id=429]
-layout_mode = 2
-text = "Choice 4"
-
-[node name="AnswerFeedback" type="Label" parent="AppShell/ContentHost/PlayPage/PlayMargin/PlayCard/PlayInner/PlayScroll/PlayList/QuizPanel" unique_id=430]
-unique_name_in_owner = true
-layout_mode = 2
-text = ""
-autowrap_mode = 2
-horizontal_alignment = 1
-
-[node name="NextQuestionButton" type="Button" parent="AppShell/ContentHost/PlayPage/PlayMargin/PlayCard/PlayInner/PlayScroll/PlayList/QuizPanel" unique_id=431]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-text = "Next Question"
-
-[node name="BackToTopicsButton" type="Button" parent="AppShell/ContentHost/PlayPage/PlayMargin/PlayCard/PlayInner/PlayScroll/PlayList/QuizPanel" unique_id=432]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Back to Topics"
-
-[node name="RoundCompletePanel" type="VBoxContainer" parent="AppShell/ContentHost/PlayPage/PlayMargin/PlayCard/PlayInner/PlayScroll/PlayList" unique_id=433]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="RoundCompleteHeading" type="Label" parent="AppShell/ContentHost/PlayPage/PlayMargin/PlayCard/PlayInner/PlayScroll/PlayList/RoundCompletePanel" unique_id=434]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "Round Complete!"
-horizontal_alignment = 1
-
-[node name="RoundResult" type="Label" parent="AppShell/ContentHost/PlayPage/PlayMargin/PlayCard/PlayInner/PlayScroll/PlayList/RoundCompletePanel" unique_id=435]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "You scored 0 out of 0"
-horizontal_alignment = 1
-
-[node name="RoundMessage" type="Label" parent="AppShell/ContentHost/PlayPage/PlayMargin/PlayCard/PlayInner/PlayScroll/PlayList/RoundCompletePanel" unique_id=436]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Keep practising!"
-autowrap_mode = 2
-horizontal_alignment = 1
-
-[node name="RoundAgainButton" type="Button" parent="AppShell/ContentHost/PlayPage/PlayMargin/PlayCard/PlayInner/PlayScroll/PlayList/RoundCompletePanel" unique_id=437]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Play Again"
-
-[node name="RoundTopicsButton" type="Button" parent="AppShell/ContentHost/PlayPage/PlayMargin/PlayCard/PlayInner/PlayScroll/PlayList/RoundCompletePanel" unique_id=438]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Choose Another Topic"
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="ProfilePage" type="Control" parent="AppShell/ContentHost" unique_id=65595131]
 unique_name_in_owner = true
@@ -638,10 +557,12 @@ theme_override_constants/margin_right = 28
 theme_override_constants/margin_bottom = 28
 
 [node name="ProfileList" type="VBoxContainer" parent="AppShell/ContentHost/ProfilePage/ProfileMargin/ProfileCard/ProfileInner" unique_id=1502676916]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 14
 
 [node name="ProfileHeading" type="Label" parent="AppShell/ContentHost/ProfilePage/ProfileMargin/ProfileCard/ProfileInner/ProfileList" unique_id=14574631]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 28
@@ -649,6 +570,7 @@ text = "Player Profile"
 horizontal_alignment = 1
 
 [node name="Avatar" type="ColorRect" parent="AppShell/ContentHost/ProfilePage/ProfileMargin/ProfileCard/ProfileInner/ProfileList" unique_id=1436138162]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(96, 96)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -670,9 +592,11 @@ text = "Guest player"
 horizontal_alignment = 1
 
 [node name="ProfileHint" type="Label" parent="AppShell/ContentHost/ProfilePage/ProfileMargin/ProfileCard/ProfileInner/ProfileList" unique_id=1749295990]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 text = "Stats and avatars can go here later. Sign out to test the title and account screens again."
+horizontal_alignment = 1
 autowrap_mode = 2
 
 [node name="SignOutButton" type="Button" parent="AppShell/ContentHost/ProfilePage/ProfileMargin/ProfileCard/ProfileInner/ProfileList" unique_id=797902433]
@@ -720,6 +644,7 @@ theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 24
 
 [node name="BoardList" type="VBoxContainer" parent="AppShell/ContentHost/LeaderboardsPage/BoardMargin/LeaderboardsCard/BoardInner" unique_id=618933034]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 16
 
@@ -737,6 +662,7 @@ autowrap_mode = 2
 
 [node name="NavBar" type="ColorRect" parent="AppShell" unique_id=443667328]
 unique_name_in_owner = true
+z_index = 20
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -776,6 +702,7 @@ Profile"
 
 [node name="NavPlayButton" type="Button" parent="AppShell" unique_id=1431813605]
 unique_name_in_owner = true
+z_index = 21
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -789,3 +716,74 @@ offset_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 0
 text = "Play"
+
+[node name="StageChoicePrompt" type="Control" parent="AppShell" unique_id=1184991437]
+unique_name_in_owner = true
+visible = false
+z_index = 10
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="StageChoiceDimmer" type="ColorRect" parent="AppShell/StageChoicePrompt" unique_id=47211625]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.066667, 0.113725, 0.090196, 0.55)
+
+[node name="StageChoiceCenter" type="CenterContainer" parent="AppShell/StageChoicePrompt" unique_id=1511879928]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="StageChoiceCard" type="PanelContainer" parent="AppShell/StageChoicePrompt/StageChoiceCenter" unique_id=489425782]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(540, 390)
+layout_mode = 2
+
+[node name="StageChoiceContent" type="VBoxContainer" parent="AppShell/StageChoicePrompt/StageChoiceCenter/StageChoiceCard" unique_id=1515164370]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="StageChoiceTitle" type="Label" parent="AppShell/StageChoicePrompt/StageChoiceCenter/StageChoiceCard/StageChoiceContent" unique_id=13596761]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 25
+text = "Choose how to begin"
+horizontal_alignment = 1
+
+[node name="StageNoticeLabel" type="Label" parent="AppShell/StageChoicePrompt/StageChoiceCenter/StageChoiceCard/StageChoiceContent" unique_id=954975549]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 92)
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Important Notice: It is highly recommended to learn the vocabulary words first before playing!"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="LearnVocabularyButton" type="Button" parent="AppShell/StageChoicePrompt/StageChoiceCenter/StageChoiceCard/StageChoiceContent" unique_id=2038092143]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Learn Vocabulary"
+
+[node name="ModalPlayStageButton" type="Button" parent="AppShell/StageChoicePrompt/StageChoiceCenter/StageChoiceCard/StageChoiceContent" unique_id=884617120]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Play Stage"
+
+[node name="CloseStageChoiceButton" type="Button" parent="AppShell/StageChoicePrompt/StageChoiceCenter/StageChoiceCard/StageChoiceContent" unique_id=560128734]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Cancel"

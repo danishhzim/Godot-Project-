@@ -1,0 +1,493 @@
+[gd_scene format=3 uid="uid://j7c31onne4id"]
+
+[ext_resource type="Script" uid="uid://dwyaorjyqc1w8" path="res://ui/battle_panel.gd" id="1_battle_panel"]
+
+[node name="BattlePanel" type="Control" unique_id=345315512]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_battle_panel")
+
+[node name="BattleBackground" type="ColorRect" parent="." unique_id=912941863]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.968627, 0.964706, 0.937255, 1)
+
+[node name="MainLayout" type="VBoxContainer" parent="." unique_id=474826527]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="TopStatusZone" type="PanelContainer" parent="MainLayout" unique_id=1807122249]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 160)
+layout_mode = 2
+
+[node name="StatusMargin" type="MarginContainer" parent="MainLayout/TopStatusZone" unique_id=1154613740]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 12
+
+[node name="StatusContent" type="HBoxContainer" parent="MainLayout/TopStatusZone/StatusMargin" unique_id=209396856]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="LeftHUD" type="VBoxContainer" parent="MainLayout/TopStatusZone/StatusMargin/StatusContent" unique_id=1383440186]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="StageLabel" type="Label" parent="MainLayout/TopStatusZone/StatusMargin/StatusContent/LeftHUD" unique_id=762899795]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "STAGE 1 · REGULAR"
+
+[node name="ScoreLabel" type="Label" parent="MainLayout/TopStatusZone/StatusMargin/StatusContent/LeftHUD"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.12549, 0.227451, 0.196078, 1)
+theme_override_font_sizes/font_size = 15
+text = "Score 0  /  1.00x"
+
+[node name="EnemyStatus" type="VBoxContainer" parent="MainLayout/TopStatusZone/StatusMargin/StatusContent/LeftHUD" unique_id=1982805522]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="EnemyLabel" type="Label" parent="MainLayout/TopStatusZone/StatusMargin/StatusContent/LeftHUD/EnemyStatus" unique_id=1288512577]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Grunt 1 / 2"
+
+[node name="EnemyBarRow" type="HBoxContainer" parent="MainLayout/TopStatusZone/StatusMargin/StatusContent/LeftHUD/EnemyStatus" unique_id=1982805523]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="EnemyHPBar" type="ProgressBar" parent="MainLayout/TopStatusZone/StatusMargin/StatusContent/LeftHUD/EnemyStatus/EnemyBarRow" unique_id=1682187876]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+size_flags_horizontal = 3
+value = 100.0
+show_percentage = false
+
+[node name="EnemyHPLabel" type="Label" parent="MainLayout/TopStatusZone/StatusMargin/StatusContent/LeftHUD/EnemyStatus/EnemyBarRow" unique_id=1032350644]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "5 / 5"
+horizontal_alignment = 2
+
+[node name="RightHUD" type="HBoxContainer" parent="MainLayout/TopStatusZone/StatusMargin/StatusContent" unique_id=1123047208]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 2
+
+[node name="PlayerStatus" type="VBoxContainer" parent="MainLayout/TopStatusZone/StatusMargin/StatusContent/RightHUD" unique_id=1123047209]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="PlayerHeading" type="Label" parent="MainLayout/TopStatusZone/StatusMargin/StatusContent/RightHUD/PlayerStatus" unique_id=1817761616]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "PLAYER HP"
+horizontal_alignment = 2
+
+[node name="PlayerHeartsContainer" type="HBoxContainer" parent="MainLayout/TopStatusZone/StatusMargin/StatusContent/RightHUD/PlayerStatus" unique_id=1298519990]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+theme_override_constants/separation = 3
+
+[node name="SettingsButton" type="Button" parent="MainLayout/TopStatusZone/StatusMargin/StatusContent/RightHUD" unique_id=1846789447]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Settings"
+focus_mode = 0
+theme_override_font_sizes/font_size = 22
+text = "⚙"
+
+[node name="CombatArena" type="Control" parent="MainLayout" unique_id=1949750435]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 360)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ArenaScenery" type="TextureRect" parent="MainLayout/CombatArena" unique_id=573493821]
+unique_name_in_owner = true
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="PlayerCombatant" type="Node2D" parent="MainLayout/CombatArena" unique_id=606661735]
+unique_name_in_owner = true
+scale = Vector2(1.22, 1.22)
+
+[node name="PlayerSprite" type="Sprite2D" parent="MainLayout/CombatArena/PlayerCombatant" unique_id=1370789144]
+unique_name_in_owner = true
+visible = false
+
+[node name="PlayerAnim" type="AnimatedSprite2D" parent="MainLayout/CombatArena/PlayerCombatant" unique_id=1370789145]
+unique_name_in_owner = true
+texture_filter = 1
+
+[node name="PlayerAttackMarker" type="Marker2D" parent="MainLayout/CombatArena/PlayerCombatant" unique_id=60961872]
+unique_name_in_owner = true
+
+[node name="PlayerNameLabel" type="Label" parent="MainLayout/CombatArena/PlayerCombatant" unique_id=583188041]
+unique_name_in_owner = true
+offset_left = -62.0
+offset_top = 77.0
+offset_right = 62.0
+offset_bottom = 105.0
+text = "PLAYER"
+horizontal_alignment = 1
+
+[node name="EnemyCombatant" type="Node2D" parent="MainLayout/CombatArena" unique_id=377758303]
+unique_name_in_owner = true
+
+[node name="EnemySprite" type="Sprite2D" parent="MainLayout/CombatArena/EnemyCombatant" unique_id=314950365]
+unique_name_in_owner = true
+
+[node name="EnemyAnim" type="AnimatedSprite2D" parent="MainLayout/CombatArena/EnemyCombatant" unique_id=314950366]
+unique_name_in_owner = true
+texture_filter = 1
+
+[node name="BossCrown" type="Polygon2D" parent="MainLayout/CombatArena/EnemyCombatant"]
+unique_name_in_owner = true
+visible = false
+z_index = 2
+
+[node name="EnemyAttackMarker" type="Marker2D" parent="MainLayout/CombatArena/EnemyCombatant" unique_id=654166915]
+unique_name_in_owner = true
+
+[node name="EnemyNameLabel" type="Label" parent="MainLayout/CombatArena/EnemyCombatant" unique_id=694608005]
+unique_name_in_owner = true
+offset_left = -62.0
+offset_top = 77.0
+offset_right = 62.0
+offset_bottom = 105.0
+text = "GRUNT"
+horizontal_alignment = 1
+
+[node name="QuizZone" type="PanelContainer" parent="MainLayout" unique_id=2090015047]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 500)
+layout_mode = 2
+
+[node name="QuizMargin" type="MarginContainer" parent="MainLayout/QuizZone" unique_id=409696818]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
+
+[node name="QuizContent" type="VBoxContainer" parent="MainLayout/QuizZone/QuizMargin" unique_id=876814622]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="QuestionCard" type="PanelContainer" parent="MainLayout/QuizZone/QuizMargin/QuizContent" unique_id=1964748042]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 140)
+layout_mode = 2
+
+[node name="QuestionCardContent" type="VBoxContainer" parent="MainLayout/QuizZone/QuizMargin/QuizContent/QuestionCard" unique_id=319440433]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="QuestionLabel" type="Label" parent="MainLayout/QuizZone/QuizMargin/QuizContent/QuestionCard/QuestionCardContent" unique_id=1179549281]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Question 1"
+horizontal_alignment = 1
+
+[node name="HanziLabel" type="Label" parent="MainLayout/QuizZone/QuizMargin/QuizContent/QuestionCard/QuestionCardContent" unique_id=970661569]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "你好"
+horizontal_alignment = 1
+
+[node name="PinyinLabel" type="Label" parent="MainLayout/QuizZone/QuizMargin/QuizContent/QuestionCard/QuestionCardContent" unique_id=290690411]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 25
+text = "nǐ hǎo"
+horizontal_alignment = 1
+
+[node name="PowerUpTray" type="HBoxContainer" parent="MainLayout/QuizZone/QuizMargin/QuizContent" unique_id=1981763321]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+visible = false
+
+[node name="AnswerGrid" type="GridContainer" parent="MainLayout/QuizZone/QuizMargin/QuizContent" unique_id=545283875]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 2
+
+[node name="Answer1" type="Button" parent="MainLayout/QuizZone/QuizMargin/QuizContent/AnswerGrid" unique_id=1381637465]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Hello"
+
+[node name="Answer2" type="Button" parent="MainLayout/QuizZone/QuizMargin/QuizContent/AnswerGrid" unique_id=83023439]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Goodbye"
+
+[node name="Answer3" type="Button" parent="MainLayout/QuizZone/QuizMargin/QuizContent/AnswerGrid" unique_id=1816984299]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Thank you"
+
+[node name="Answer4" type="Button" parent="MainLayout/QuizZone/QuizMargin/QuizContent/AnswerGrid" unique_id=1126327663]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Friend"
+
+[node name="BottomMetaRow" type="HBoxContainer" parent="MainLayout/QuizZone/QuizMargin/QuizContent" unique_id=310152641]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="FeedbackLabel" type="Label" parent="MainLayout/QuizZone/QuizMargin/QuizContent/BottomMetaRow" unique_id=310152640]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+text = "Choose the English meaning"
+
+[node name="TimerLabel" type="Label" parent="MainLayout/QuizZone/QuizMargin/QuizContent/BottomMetaRow" unique_id=1481288266]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "⏱ 10.0s"
+horizontal_alignment = 2
+
+[node name="TimerBar" type="ProgressBar" parent="MainLayout/QuizZone/QuizMargin/QuizContent" unique_id=1756283891]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+max_value = 10.0
+value = 10.0
+show_percentage = false
+
+[node name="ResultOverlay" type="Control" parent="." unique_id=1015925044]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dimmer" type="ColorRect" parent="ResultOverlay" unique_id=1744508115]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.066667, 0.113725, 0.090196, 0.55)
+
+[node name="ResultCenter" type="CenterContainer" parent="ResultOverlay" unique_id=706608533]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ResultCard" type="PanelContainer" parent="ResultOverlay/ResultCenter" unique_id=1999765599]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 280)
+layout_mode = 2
+
+[node name="ResultMargin" type="MarginContainer" parent="ResultOverlay/ResultCenter/ResultCard" unique_id=524360060]
+layout_mode = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 26
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 26
+
+[node name="ResultContent" type="VBoxContainer" parent="ResultOverlay/ResultCenter/ResultCard/ResultMargin" unique_id=1693881953]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="ResultIcon" type="Label" parent="ResultOverlay/ResultCenter/ResultCard/ResultMargin/ResultContent" unique_id=584353278]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "⚑"
+horizontal_alignment = 1
+
+[node name="ResultTitle" type="Label" parent="ResultOverlay/ResultCenter/ResultCard/ResultMargin/ResultContent" unique_id=584353279]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Stage Clear!"
+horizontal_alignment = 1
+
+[node name="ResultMessage" type="Label" parent="ResultOverlay/ResultCenter/ResultCard/ResultMargin/ResultContent" unique_id=750262936]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "You defeated both grunts. Great work!"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="RetryButton" type="Button" parent="ResultOverlay/ResultCenter/ResultCard/ResultMargin/ResultContent" unique_id=62022741]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Retry Stage"
+
+[node name="ReturnButton" type="Button" parent="ResultOverlay/ResultCenter/ResultCard/ResultMargin/ResultContent" unique_id=718482370]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Return to Play"
+
+[node name="QuestionTimer" type="Timer" parent="." unique_id=91171386]
+unique_name_in_owner = true
+wait_time = 10.0
+one_shot = true
+
+[node name="CountdownOverlay" type="Control" parent="." unique_id=1087415604]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CountdownDimmer" type="ColorRect" parent="CountdownOverlay" unique_id=1957307176]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.066667, 0.113725, 0.090196, 0.48)
+
+[node name="CountdownCenter" type="CenterContainer" parent="CountdownOverlay" unique_id=1840563653]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CountdownLabel" type="Label" parent="CountdownOverlay/CountdownCenter" unique_id=357152145]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 104
+text = "3"
+horizontal_alignment = 1
+
+[node name="SettingsOverlay" type="Control" parent="." unique_id=1537149659]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SettingsDimmer" type="ColorRect" parent="SettingsOverlay" unique_id=1481807654]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.968627, 0.964706, 0.937255, 1)
+
+[node name="SettingsCenter" type="CenterContainer" parent="SettingsOverlay" unique_id=1989530131]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SettingsCard" type="PanelContainer" parent="SettingsOverlay/SettingsCenter" unique_id=63986784]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 300)
+layout_mode = 2
+
+[node name="SettingsMargin" type="MarginContainer" parent="SettingsOverlay/SettingsCenter/SettingsCard" unique_id=1420928618]
+layout_mode = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 24
+
+[node name="SettingsContent" type="VBoxContainer" parent="SettingsOverlay/SettingsCenter/SettingsCard/SettingsMargin" unique_id=340624194]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="SettingsTitle" type="Label" parent="SettingsOverlay/SettingsCenter/SettingsCard/SettingsMargin/SettingsContent" unique_id=1034032111]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Game Paused"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="SettingsOverlay/SettingsCenter/SettingsCard/SettingsMargin/SettingsContent" unique_id=1633641725]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Resume"
+
+[node name="SettingsRetryButton" type="Button" parent="SettingsOverlay/SettingsCenter/SettingsCard/SettingsMargin/SettingsContent" unique_id=680237102]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Retry Stage"
+
+[node name="SettingsExitButton" type="Button" parent="SettingsOverlay/SettingsCenter/SettingsCard/SettingsMargin/SettingsContent" unique_id=1540536358]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Exit to Main Menu"

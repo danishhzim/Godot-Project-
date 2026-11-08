@@ -1,0 +1,122 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/characters/female/idle/idle_0.png" id="ext_battle_idle_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/female/idle/idle_1.png" id="ext_battle_idle_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/female/idle/idle_2.png" id="ext_battle_idle_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/female/idle/idle_3.png" id="ext_battle_idle_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/female/campfire_idle/campfire_idle_0.png" id="ext_campfire_idle_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/female/campfire_idle/campfire_idle_1.png" id="ext_campfire_idle_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/female/campfire_idle/campfire_idle_2.png" id="ext_campfire_idle_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/female/campfire_idle/campfire_idle_3.png" id="ext_campfire_idle_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/female/walk_south/walk_south_0.png" id="ext_ws_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/female/walk_south/walk_south_1.png" id="ext_ws_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/female/walk_south/walk_south_2.png" id="ext_ws_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/female/walk_south/walk_south_3.png" id="ext_ws_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/female/walk_side/walk_side_0.png" id="ext_wside_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/female/walk_side/walk_side_1.png" id="ext_wside_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/female/walk_side/walk_side_2.png" id="ext_wside_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/female/walk_side/walk_side_3.png" id="ext_wside_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/female/walk_north/walk_north_0.png" id="ext_wn_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/female/walk_north/walk_north_1.png" id="ext_wn_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/female/walk_north/walk_north_2.png" id="ext_wn_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/female/walk_north/walk_north_3.png" id="ext_wn_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/female/attack/attack_0.png" id="ext_at_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/female/attack/attack_1.png" id="ext_at_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/female/attack/attack_2.png" id="ext_at_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/female/attack/attack_3.png" id="ext_at_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/female/attack/attack_4.png" id="ext_at_4"]
+[ext_resource type="Texture2D" path="res://assets/characters/female/hit/hit_0.png" id="ext_hit_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/female/hit/hit_1.png" id="ext_hit_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/female/hit/hit_2.png" id="ext_hit_2"]
+
+[resource]
+animations = [
+	{
+		"frames": [
+		{"duration": 1.0, "texture": ExtResource("ext_battle_idle_0")},
+		{"duration": 1.0, "texture": ExtResource("ext_battle_idle_1")},
+		{"duration": 1.0, "texture": ExtResource("ext_battle_idle_2")},
+		{"duration": 1.0, "texture": ExtResource("ext_battle_idle_3")}
+		],
+		"loop": true,
+		"name": &"idle",
+		"speed": 5.0
+	},
+	{
+		"frames": [
+		{"duration": 1.0, "texture": ExtResource("ext_campfire_idle_0")},
+		{"duration": 1.0, "texture": ExtResource("ext_campfire_idle_1")},
+		{"duration": 1.0, "texture": ExtResource("ext_campfire_idle_2")},
+		{"duration": 1.0, "texture": ExtResource("ext_campfire_idle_3")}
+		],
+		"loop": true,
+		"name": &"campfire_idle",
+		"speed": 4.0
+	},
+	{
+		"frames": [
+		{"duration": 1.0, "texture": ExtResource("ext_ws_0")},
+		{"duration": 1.0, "texture": ExtResource("ext_ws_1")},
+		{"duration": 1.0, "texture": ExtResource("ext_ws_2")},
+		{"duration": 1.0, "texture": ExtResource("ext_ws_3")}
+		],
+		"loop": true,
+		"name": &"walk_south",
+		"speed": 6.0
+	},
+	{
+		"frames": [
+		{"duration": 1.0, "texture": ExtResource("ext_wside_0")},
+		{"duration": 1.0, "texture": ExtResource("ext_wside_1")},
+		{"duration": 1.0, "texture": ExtResource("ext_wside_2")},
+		{"duration": 1.0, "texture": ExtResource("ext_wside_3")}
+		],
+		"loop": true,
+		"name": &"walk_side",
+		"speed": 6.0
+	},
+	{
+		"frames": [
+		{"duration": 1.0, "texture": ExtResource("ext_wn_0")},
+		{"duration": 1.0, "texture": ExtResource("ext_wn_1")},
+		{"duration": 1.0, "texture": ExtResource("ext_wn_2")},
+		{"duration": 1.0, "texture": ExtResource("ext_wn_3")}
+		],
+		"loop": true,
+		"name": &"walk_north",
+		"speed": 6.0
+	},
+	{
+		"frames": [
+		{"duration": 1.0, "texture": ExtResource("ext_ws_0")},
+		{"duration": 1.0, "texture": ExtResource("ext_ws_1")},
+		{"duration": 1.0, "texture": ExtResource("ext_ws_2")},
+		{"duration": 1.0, "texture": ExtResource("ext_ws_3")}
+		],
+		"loop": true,
+		"name": &"walk",
+		"speed": 6.0
+	},
+	{
+		"frames": [
+		{"duration": 1.0, "texture": ExtResource("ext_at_0")},
+		{"duration": 1.0, "texture": ExtResource("ext_at_1")},
+		{"duration": 1.0, "texture": ExtResource("ext_at_2")},
+		{"duration": 1.0, "texture": ExtResource("ext_at_3")},
+		{"duration": 1.0, "texture": ExtResource("ext_at_4")}
+		],
+		"loop": false,
+		"name": &"attack",
+		"speed": 6.0
+	},
+	{
+		"frames": [
+		{"duration": 1.0, "texture": ExtResource("ext_hit_0")},
+		{"duration": 1.0, "texture": ExtResource("ext_hit_1")},
+		{"duration": 1.0, "texture": ExtResource("ext_hit_2")}
+		],
+		"loop": false,
+		"name": &"hit",
+		"speed": 5.0
+	}
+]

@@ -1,0 +1,56 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/characters/boss_knight/idle/idle_0.png" id="1_idle_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/boss_knight/idle/idle_1.png" id="2_idle_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/boss_knight/idle/idle_2.png" id="3_idle_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/boss_knight/attack/attack_0.png" id="4_attack_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/boss_knight/attack/attack_1.png" id="5_attack_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/boss_knight/attack/attack_2.png" id="6_attack_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/boss_knight/attack/attack_3.png" id="7_attack_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/boss_knight/attack/attack_4.png" id="8_attack_4"]
+[ext_resource type="Texture2D" path="res://assets/characters/boss_knight/attack/attack_5.png" id="9_attack_5"]
+[ext_resource type="Texture2D" path="res://assets/characters/boss_knight/hit/hit_0.png" id="10_hit_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/boss_knight/hit/hit_1.png" id="11_hit_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/boss_knight/defeat/defeat_0.png" id="12_defeat_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/boss_knight/defeat/defeat_1.png" id="13_defeat_1"]
+
+[resource]
+animations = [{
+"frames": [
+{"duration": 1.0, "texture": ExtResource("1_idle_0")},
+{"duration": 1.0, "texture": ExtResource("2_idle_1")},
+{"duration": 1.0, "texture": ExtResource("3_idle_2")},
+{"duration": 1.0, "texture": ExtResource("2_idle_1")}
+],
+"loop": true,
+"name": &"idle",
+"speed": 2.5
+}, {
+"frames": [
+{"duration": 1.0, "texture": ExtResource("4_attack_0")},
+{"duration": 1.0, "texture": ExtResource("5_attack_1")},
+{"duration": 1.0, "texture": ExtResource("6_attack_2")},
+{"duration": 1.0, "texture": ExtResource("7_attack_3")},
+{"duration": 1.0, "texture": ExtResource("8_attack_4")},
+{"duration": 1.0, "texture": ExtResource("9_attack_5")}
+],
+"loop": false,
+"name": &"attack",
+"speed": 8.0
+}, {
+"frames": [
+{"duration": 1.0, "texture": ExtResource("10_hit_0")},
+{"duration": 1.0, "texture": ExtResource("11_hit_1")}
+],
+"loop": false,
+"name": &"hit",
+"speed": 4.0
+}, {
+"frames": [
+{"duration": 1.0, "texture": ExtResource("12_defeat_0")},
+{"duration": 1.0, "texture": ExtResource("13_defeat_1")}
+],
+"loop": false,
+"name": &"defeat",
+"speed": 3.0
+}]

@@ -1,0 +1,197 @@
+[gd_scene format=3 uid="uid://577d5pwy5267"]
+
+[ext_resource type="Script" uid="uid://dpkehivdq4voj" path="res://ui/campfire_panel.gd" id="1_panel"]
+[ext_resource type="Script" uid="uid://c4amypu1l8qjs" path="res://ui/campfire_world.gd" id="2_world"]
+[ext_resource type="Script" path="res://ui/virtual_joystick.gd" id="3_joystick"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_confirm_card"]
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.125, 0.192, 0.173, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ready"]
+bg_color = Color(0.149, 0.471, 0.369, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.094, 0.353, 0.278, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_not_yet"]
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.125, 0.192, 0.173, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="CampfirePanel" type="Control" unique_id=1477352323]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_panel")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1211726773]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.18, 0.27, 0.23, 1)
+
+[node name="World" type="Node2D" parent="." unique_id=361707561]
+unique_name_in_owner = true
+script = ExtResource("2_world")
+
+[node name="Header" type="PanelContainer" parent="." unique_id=1291029553]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 18.0
+offset_right = 702.0
+offset_bottom = 217.0
+
+[node name="HeaderContent" type="VBoxContainer" parent="Header" unique_id=1726741933]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Header/HeaderContent" unique_id=1280850046]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 28
+text = "Campfire Safe Zone"
+horizontal_alignment = 1
+
+[node name="Instructions" type="Label" parent="Header/HeaderContent" unique_id=417707497]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "Use the virtual joystick or arrow keys to read the stage vocabulary, then approach the door."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="ProgressLabel" type="Label" parent="Header/HeaderContent" unique_id=271028861]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 19
+text = "Words learned: 0 / 14"
+horizontal_alignment = 1
+
+[node name="BackButton" type="Button" parent="Header/HeaderContent" unique_id=1135494384]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+theme_override_colors/font_hover_color = Color(0.5384576, 0.8762056, 0.5127954, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.39601874, 0.69314486, 0.37671608, 1)
+text = "Return to Play"
+
+[node name="DoorHint" type="Label" parent="." unique_id=746535913]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 210.0
+offset_top = 219.0
+offset_right = 510.0
+offset_bottom = 257.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 19
+text = "Learn all words in this stage first!"
+horizontal_alignment = 1
+
+[node name="ConfirmOverlay" type="Control" parent="." unique_id=533549404]
+unique_name_in_owner = true
+visible = false
+z_index = 10
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ConfirmDimmer" type="ColorRect" parent="ConfirmOverlay" unique_id=1800541084]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.066667, 0.113725, 0.090196, 0.58)
+
+[node name="ConfirmCenter" type="CenterContainer" parent="ConfirmOverlay" unique_id=18438649]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ConfirmCard" type="PanelContainer" parent="ConfirmOverlay/ConfirmCenter" unique_id=436564862]
+custom_minimum_size = Vector2(540, 280)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_confirm_card")
+
+[node name="ConfirmContent" type="VBoxContainer" parent="ConfirmOverlay/ConfirmCenter/ConfirmCard" unique_id=1592145346]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="ConfirmTitle" type="Label" parent="ConfirmOverlay/ConfirmCenter/ConfirmCard/ConfirmContent" unique_id=152731782]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.125, 0.192, 0.173, 1)
+theme_override_font_sizes/font_size = 30
+text = "Ready to fight?"
+horizontal_alignment = 1
+
+[node name="ReadyButton" type="Button" parent="ConfirmOverlay/ConfirmCenter/ConfirmCard/ConfirmContent" unique_id=1421888382]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_ready")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ready")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ready")
+text = "Ready to fight"
+
+[node name="NotYetButton" type="Button" parent="ConfirmOverlay/ConfirmCenter/ConfirmCard/ConfirmContent" unique_id=621133880]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.125, 0.192, 0.173, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_not_yet")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_not_yet")
+theme_override_styles/hover = SubResource("StyleBoxFlat_not_yet")
+text = "Not yet"
+
+[node name="VirtualJoystick" type="Control" parent="." unique_id=2089456123]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 50.0
+offset_top = 1105.0
+offset_right = 210.0
+offset_bottom = 1265.0
+script = ExtResource("3_joystick")

@@ -1,0 +1,49 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/characters/ice_wizard/idle/idle_0.png" id="1_idle_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/ice_wizard/idle/idle_1.png" id="2_idle_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/ice_wizard/idle/idle_2.png" id="3_idle_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/ice_wizard/idle/idle_3.png" id="4_idle_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/ice_wizard/attack/attack_0.png" id="5_atk_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/ice_wizard/attack/attack_1.png" id="6_atk_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/ice_wizard/attack/attack_2.png" id="7_atk_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/ice_wizard/attack/attack_3.png" id="8_atk_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/ice_wizard/attack/attack_4.png" id="9_atk_4"]
+[ext_resource type="Texture2D" path="res://assets/characters/ice_wizard/attack/attack_5.png" id="10_atk_5"]
+[ext_resource type="Texture2D" path="res://assets/characters/ice_wizard/hit/hit_0.png" id="11_hit_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/ice_wizard/hit/hit_1.png" id="12_hit_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/ice_wizard/hit/hit_2.png" id="13_hit_2"]
+
+[resource]
+animations = [{
+"frames": [
+{"duration": 1.0, "texture": ExtResource("1_idle_0")},
+{"duration": 1.0, "texture": ExtResource("2_idle_1")},
+{"duration": 1.0, "texture": ExtResource("3_idle_2")},
+{"duration": 1.0, "texture": ExtResource("4_idle_3")}
+],
+"loop": true,
+"name": &"idle",
+"speed": 2.5
+}, {
+"frames": [
+{"duration": 1.0, "texture": ExtResource("5_atk_0")},
+{"duration": 1.0, "texture": ExtResource("6_atk_1")},
+{"duration": 1.0, "texture": ExtResource("7_atk_2")},
+{"duration": 1.0, "texture": ExtResource("8_atk_3")},
+{"duration": 1.0, "texture": ExtResource("9_atk_4")},
+{"duration": 1.0, "texture": ExtResource("10_atk_5")}
+],
+"loop": false,
+"name": &"attack",
+"speed": 8.0
+}, {
+"frames": [
+{"duration": 1.0, "texture": ExtResource("11_hit_0")},
+{"duration": 1.0, "texture": ExtResource("12_hit_1")},
+{"duration": 1.0, "texture": ExtResource("13_hit_2")}
+],
+"loop": false,
+"name": &"hit",
+"speed": 4.0
+}]

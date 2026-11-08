@@ -1,0 +1,92 @@
+[gd_scene format=3 uid="uid://c3vxvwgwow3ce"]
+
+[ext_resource type="Script" path="res://ui/world_map.gd" id="1_world_map"]
+[ext_resource type="Texture2D" uid="uid://bqkotsixdhn77" path="res://assets/world_map/Frame 2 (1).png" id="2_map_bg"]
+
+[node name="WorldMap" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_world_map")
+
+[node name="ScrollContainer" type="ScrollContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 0
+
+[node name="MapContent" type="Control" parent="ScrollContainer"]
+custom_minimum_size = Vector2(0, 7670)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Background" type="TextureRect" parent="ScrollContainer/MapContent"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_map_bg")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LevelContainer" type="Control" parent="ScrollContainer/MapContent"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="Indicators" type="Control" parent="ScrollContainer/MapContent"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="UIOverlay" type="CanvasLayer" parent="."]
+
+[node name="TopBar" type="MarginContainer" parent="UIOverlay"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 70.0
+grow_horizontal = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+
+[node name="BarBox" type="HBoxContainer" parent="UIOverlay/TopBar"]
+layout_mode = 2
+
+[node name="BackButton" type="Button" parent="UIOverlay/TopBar/BarBox"]
+custom_minimum_size = Vector2(80, 44)
+layout_mode = 2
+text = "← Back"
+
+[node name="TitleLabel" type="Label" parent="UIOverlay/TopBar/BarBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Level Selection"
+horizontal_alignment = 1
+
+[node name="ScoreBadge" type="Label" parent="UIOverlay/TopBar/BarBox"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "⭐ 0"
+horizontal_alignment = 2
+

@@ -15,6 +15,17 @@ run/main_scene="res://ui/ui_manager.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.svg"
 
+[audio]
+
+default_bus_layout="res://audio_bus_layout.tres"
+
+[autoload]
+
+Global="*res://global.gd"
+Curriculum="*res://curriculum.gd"
+Firebase="*uid://cvb26atjckwlq"
+DatabaseManager="*res://database_manager.gd"
+
 [display]
 
 window/size/viewport_width=720
@@ -22,6 +33,10 @@ window/size/viewport_height=1280
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/godot-firebase/plugin.cfg")
 
 [physics]
 
@@ -31,3 +46,4 @@ window/handheld/orientation=1
 
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
