@@ -1,14 +1,19 @@
 extends CharacterBody2D
 
+signal auto_walk_finished
+
 const PLAYER_ART := preload("res://ui/player_art.gd")
+const CAMPFIRE_CENTER := Vector2(360.0, 680.0)
+const CAMPFIRE_BLOCK_RADIUS := 92.0
 
 @export var move_speed := 280.0
 
 @onready var _player_sprite: Sprite2D = %PlayerSprite
 @onready var _player_anim: AnimatedSprite2D = %PlayerAnim
 
-var _joystick_vector: Vector2 = Vector2.ZERO
 var _last_facing: String = "south"
+var _auto_walking: bool = false
+var _auto_walk_waypoints: Array[Vector2] = []
 
 
 func _ready() -> void:
@@ -17,8 +22,17 @@ func _ready() -> void:
 	Global.progress_changed.connect(_refresh_character_texture)
 
 
-func set_joystick_vector(vec: Vector2) -> void:
-	_joystick_vector = vec
+func start_auto_walk(waypoints: Array[Vector2]) -> void:
+	_auto_walk_waypoints = waypoints.duplicate()
+	_auto_walking = not _auto_walk_waypoints.is_empty()
+	if not _auto_walking:
+		auto_walk_finished.emit()
+
+
+func stop_auto_walk() -> void:
+	_auto_walking = false
+	_auto_walk_waypoints.clear()
+	velocity = Vector2.ZERO
 
 
 func _refresh_character_texture() -> void:
@@ -48,16 +62,58 @@ func _refresh_character_texture() -> void:
 			_player_anim.visible = false
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
+	if _auto_walking:
+		if _auto_walk_waypoints.is_empty():
+			_auto_walking = false
+			velocity = Vector2.ZERO
+			_update_animation(velocity)
+			auto_walk_finished.emit()
+			return
+		var target: Vector2 = _auto_walk_waypoints[0]
+		var to_target := target - position
+		var step := move_speed * 1.15 * delta
+		if to_target.length() <= maxf(14.0, step):
+			position = target
+			_auto_walk_waypoints.remove_at(0)
+			if _auto_walk_waypoints.is_empty():
+				_auto_walking = false
+				velocity = Vector2.ZERO
+				_update_animation(velocity)
+				auto_walk_finished.emit()
+				return
+			target = _auto_walk_waypoints[0]
+			to_target = target - position
+		var dir := to_target.normalized()
+		velocity = dir * (move_speed * 1.15)
+		position += velocity * delta
+		_update_animation(velocity)
+		return
+
 	var direction := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
-	if _joystick_vector.length_squared() > 0.01:
-		direction = _joystick_vector
 	velocity = direction * move_speed
 	move_and_slide()
-	position.x = clampf(position.x, 44.0, 676.0)
-	position.y = clampf(position.y, 250.0, 1090.0)
+	# Clamped movement bounds: keeps player strictly in the open clearing below the northern gate (Y >= 350)
+	# and above the bottom study dock (Y <= 790) so the player never walks over the vocabulary card
+	position.y = clampf(position.y, 350.0, 790.0)
+	if position.y < 460.0:
+		var road_t := clampf((position.y - 350.0) / 110.0, 0.0, 1.0)
+		var half_w := lerpf(52.0, 235.0, road_t)
+		position.x = clampf(position.x, 360.0 - half_w, 360.0 + half_w)
+	else:
+		position.x = clampf(position.x, 130.0, 590.0)
+
+	# Solid radial collision around the central campfire pit so the player never walks over the fire
+	var to_player := position - CAMPFIRE_CENTER
+	var dist := to_player.length()
+	if dist < CAMPFIRE_BLOCK_RADIUS:
+		if dist < 0.001:
+			to_player = Vector2(0.0, 1.0)
+		else:
+			to_player = to_player / dist
+		position = CAMPFIRE_CENTER + to_player * CAMPFIRE_BLOCK_RADIUS
 
 	_update_animation(velocity)
 

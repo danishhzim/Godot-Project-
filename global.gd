@@ -5,7 +5,7 @@ signal progress_changed
 
 const GUEST_SAVE_PATH := "user://guest_progress.cfg"
 const PROFILE_SAVE_DIRECTORY := "user://profiles"
-const MAX_STAGES := 20
+const MAX_STAGES := 21
 
 var active_profile_identifier := "guest"
 var active_profile_is_guest := true
@@ -21,8 +21,18 @@ var scores_by_stage: Dictionary = {}
 var unlocked_powerups: Array[String] = []
 var equipped_powerups: Array[String] = []
 var boss_clear_times: Dictionary = {}
+var raid_boss_clears: int = 0
+var raid_boss_best_score: int = 0
+var best_combo_streak: int = 0
+var total_correct_answers: int = 0
+var total_answered_questions: int = 0
 var selected_character: String = "male"
+var selected_pfp: String = "male"
 var character_selected: bool = false
+var tutorial_state: Dictionary = {}
+var weak_vocabulary_ids: Dictionary = {}
+var seen_powerups: Array[String] = []
+var has_unseen_weak_words: bool = false
 
 
 func _ready() -> void:
@@ -52,6 +62,26 @@ func set_selected_character(character_name: String) -> void:
 	progress_changed.emit()
 
 
+func set_selected_pfp(pfp_name: String) -> void:
+	var cleaned := pfp_name.to_lower()
+	if cleaned != "male" and cleaned != "female":
+		cleaned = "male"
+	selected_pfp = cleaned
+	_save_progress()
+	progress_changed.emit()
+
+
+func has_seen_tutorial(tutorial_key: String) -> bool:
+	return bool(tutorial_state.get(tutorial_key, false))
+
+
+func mark_tutorial_seen(tutorial_key: String) -> void:
+	if tutorial_key.is_empty() or bool(tutorial_state.get(tutorial_key, false)):
+		return
+	tutorial_state[tutorial_key] = true
+	_save_progress()
+
+
 func _reset_progress_memory() -> void:
 	highest_unlocked_stage = 1
 	highest_cleared_stage = 0
@@ -63,8 +93,23 @@ func _reset_progress_memory() -> void:
 	unlocked_powerups.clear()
 	equipped_powerups.clear()
 	boss_clear_times.clear()
+	raid_boss_clears = 0
+	raid_boss_best_score = 0
+	best_combo_streak = 0
+	total_correct_answers = 0
+	total_answered_questions = 0
 	selected_character = "male"
+	selected_pfp = "male"
 	character_selected = false
+	weak_vocabulary_ids.clear()
+	seen_powerups.clear()
+	has_unseen_weak_words = false
+	tutorial_state = {
+		"intro_done": false,
+		"powers_intro": false,
+		"codex_intro": false,
+		"combat_intro": false,
+	}
 	for stage in range(1, MAX_STAGES + 1):
 		stages_played[stage] = false
 		completed_stages[stage] = false
@@ -177,12 +222,85 @@ func record_boss_clear_time(stage: int, elapsed_seconds: float) -> void:
 	progress_changed.emit()
 
 
+func record_combat_answers(correct_in_battle: int, answered_in_battle: int, battle_max_streak: int) -> void:
+	var changed := false
+	if battle_max_streak > best_combo_streak:
+		best_combo_streak = battle_max_streak
+		changed = true
+	if answered_in_battle > 0:
+		total_correct_answers += correct_in_battle
+		total_answered_questions += answered_in_battle
+		changed = true
+	if changed:
+		_save_progress()
+		progress_changed.emit()
+
+
+func get_combat_accuracy_percent() -> int:
+	if total_answered_questions <= 0:
+		return 0
+	return int(round((float(total_correct_answers) / float(total_answered_questions)) * 100.0))
+
+
+func get_best_boss_record() -> Dictionary:
+	var best_stage := 0
+	var fastest_time := 0.0
+	for k in boss_clear_times:
+		var stage_num := int(k)
+		var t := float(boss_clear_times[k])
+		if t > 0.0 and (fastest_time <= 0.0 or t < fastest_time):
+			fastest_time = t
+			best_stage = stage_num
+	return {
+		"stage": best_stage,
+		"time": fastest_time
+	}
+
+
 func unlock_powerup(powerup_id: String) -> void:
 	if powerup_id.is_empty() or unlocked_powerups.has(powerup_id):
 		return
 	unlocked_powerups.append(powerup_id)
 	_save_progress()
 	progress_changed.emit()
+
+
+func has_unseen_powerups() -> bool:
+	for id in unlocked_powerups:
+		if not seen_powerups.has(id):
+			return true
+	return false
+
+
+func mark_all_powerups_seen() -> void:
+	var changed := false
+	for id in unlocked_powerups:
+		if not seen_powerups.has(id):
+			seen_powerups.append(id)
+			changed = true
+	if changed:
+		_save_progress()
+
+
+func record_weak_vocabulary(unique_id: String) -> void:
+	var cleaned := unique_id.strip_edges()
+	if cleaned.is_empty():
+		return
+	weak_vocabulary_ids[cleaned] = int(weak_vocabulary_ids.get(cleaned, 0)) + 1
+	has_unseen_weak_words = true
+	_save_progress()
+	progress_changed.emit()
+
+
+func is_weak_vocabulary(unique_id: String) -> bool:
+	return int(weak_vocabulary_ids.get(unique_id.strip_edges(), 0)) > 0
+
+
+func mark_weak_words_seen() -> void:
+	if not has_unseen_weak_words:
+		return
+	has_unseen_weak_words = false
+	_save_progress()
 
 
 func set_equipped_powerups(powerup_ids: Array[String]) -> void:
@@ -253,11 +371,19 @@ func merge_cloud_progress(cloud_data: Dictionary) -> void:
 			if cloud_time > 0.0 and (local_time <= 0.0 or cloud_time < local_time):
 				boss_clear_times[key] = cloud_time
 
+	best_combo_streak = maxi(best_combo_streak, int(cloud_data.get("best_combo_streak", 0)))
+	total_correct_answers = maxi(total_correct_answers, int(cloud_data.get("total_correct_answers", 0)))
+	total_answered_questions = maxi(total_answered_questions, int(cloud_data.get("total_answered_questions", 0)))
+
 	if cloud_data.has("character"):
 		var c_str := str(cloud_data.get("character", "")).to_lower()
 		if c_str == "male" or c_str == "female":
 			selected_character = c_str
 			character_selected = true
+	if cloud_data.has("selected_pfp"):
+		var p_str := str(cloud_data.get("selected_pfp", "")).to_lower()
+		if p_str == "male" or p_str == "female":
+			selected_pfp = p_str
 	if cloud_data.has("character_selected"):
 		character_selected = bool(cloud_data.get("character_selected", character_selected))
 
@@ -334,10 +460,35 @@ func _load_progress() -> void:
 	var saved_boss_times: Variant = config.get_value("campaign", "boss_clear_times", {})
 	if saved_boss_times is Dictionary:
 		boss_clear_times = saved_boss_times
+	raid_boss_clears = int(config.get_value("campaign", "raid_boss_clears", 0))
+	raid_boss_best_score = int(config.get_value("campaign", "raid_boss_best_score", 0))
+	best_combo_streak = int(config.get_value("combat", "best_combo_streak", 0))
+	total_correct_answers = int(config.get_value("combat", "total_correct_answers", 0))
+	total_answered_questions = int(config.get_value("combat", "total_answered_questions", 0))
 	selected_character = str(config.get_value("player", "character", "male")).to_lower()
 	if selected_character != "male" and selected_character != "female":
 		selected_character = "male"
+	selected_pfp = str(config.get_value("player", "selected_pfp", selected_character)).to_lower()
+	if selected_pfp != "male" and selected_pfp != "female":
+		selected_pfp = selected_character if (selected_character == "male" or selected_character == "female") else "male"
 	character_selected = bool(config.get_value("player", "character_selected", false))
+	var saved_tutorials: Variant = config.get_value("player", "tutorial_state", {})
+	if saved_tutorials is Dictionary:
+		for t_key in saved_tutorials:
+			tutorial_state[str(t_key)] = bool(saved_tutorials[t_key])
+	var saved_weak: Variant = config.get_value("vocabulary", "weak_ids", {})
+	if saved_weak is Dictionary:
+		weak_vocabulary_ids.clear()
+		for w_key in saved_weak:
+			var count := int(saved_weak[w_key])
+			if count > 0:
+				weak_vocabulary_ids[str(w_key)] = count
+	has_unseen_weak_words = bool(config.get_value("vocabulary", "has_unseen_weak_words", false))
+	var saved_seen_powers: Variant = config.get_value("campaign", "seen_powerups", [])
+	if saved_seen_powers is Array:
+		seen_powerups.clear()
+		for p_id in saved_seen_powers:
+			seen_powerups.append(str(p_id))
 
 
 func _save_progress() -> void:
@@ -356,11 +507,21 @@ func _save_progress() -> void:
 	config.set_value("campaign", "scores_by_stage", scores_by_stage)
 	config.set_value("campaign", "unlocked_powerups", unlocked_powerups)
 	config.set_value("campaign", "equipped_powerups", equipped_powerups)
+	config.set_value("campaign", "seen_powerups", seen_powerups)
 	config.set_value("campaign", "boss_clear_times", boss_clear_times)
+	config.set_value("campaign", "raid_boss_clears", raid_boss_clears)
+	config.set_value("campaign", "raid_boss_best_score", raid_boss_best_score)
+	config.set_value("combat", "best_combo_streak", best_combo_streak)
+	config.set_value("combat", "total_correct_answers", total_correct_answers)
+	config.set_value("combat", "total_answered_questions", total_answered_questions)
 	config.set_value("vocabulary", "learned_ids", learned_vocabulary_ids)
+	config.set_value("vocabulary", "weak_ids", weak_vocabulary_ids)
+	config.set_value("vocabulary", "has_unseen_weak_words", has_unseen_weak_words)
 	config.set_value("vocabulary", "stage_complete", stage_learning_complete)
 	config.set_value("player", "character", selected_character)
+	config.set_value("player", "selected_pfp", selected_pfp)
 	config.set_value("player", "character_selected", character_selected)
+	config.set_value("player", "tutorial_state", tutorial_state)
 	# Keep the legacy key synchronized for compatibility with older project versions.
 	config.set_value("learning", "stage_1_initial_check_complete", is_stage_learning_complete(1))
 	var error := config.save(_active_save_path)

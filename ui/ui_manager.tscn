@@ -328,7 +328,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = 168.0
-offset_bottom = -96.0
+offset_bottom = -126.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -668,7 +668,7 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -100.0
+offset_top = -126.0
 grow_horizontal = 2
 grow_vertical = 0
 color = Color(0.956863, 0.815686, 0.247059, 1)

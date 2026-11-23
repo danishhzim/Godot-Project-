@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://dpkehivdq4voj" path="res://ui/campfire_panel.gd" id="1_panel"]
 [ext_resource type="Script" uid="uid://c4amypu1l8qjs" path="res://ui/campfire_world.gd" id="2_world"]
-[ext_resource type="Script" path="res://ui/virtual_joystick.gd" id="3_joystick"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_confirm_card"]
 bg_color = Color(1, 1, 1, 1)
@@ -87,7 +86,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 16
-text = "Use the virtual joystick or arrow keys to read the stage vocabulary, then approach the door."
+text = "Read the stage vocabulary at the campfire, then head through the gate when ready."
 horizontal_alignment = 1
 autowrap_mode = 2
 
@@ -186,12 +185,3 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_not_yet")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_not_yet")
 theme_override_styles/hover = SubResource("StyleBoxFlat_not_yet")
 text = "Not yet"
-
-[node name="VirtualJoystick" type="Control" parent="." unique_id=2089456123]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 50.0
-offset_top = 1105.0
-offset_right = 210.0
-offset_bottom = 1265.0
-script = ExtResource("3_joystick")

@@ -7,6 +7,7 @@ const QUESTION_TIME_SECONDS := 10.0
 
 var score := 0
 var streak := 0
+var max_streak := 0
 var multiplier := 1.0
 var all_answers_within_two_seconds := true
 var all_correct_answers_under_five_seconds := true
@@ -17,6 +18,7 @@ var correct_answer_count := 0
 func reset() -> void:
 	score = 0
 	streak = 0
+	max_streak = 0
 	multiplier = 1.0
 	all_answers_within_two_seconds = true
 	all_correct_answers_under_five_seconds = true
@@ -27,6 +29,8 @@ func reset() -> void:
 
 func record_correct_answer(time_left: float, score_multiplier: float = 1.0) -> int:
 	streak += 1
+	if streak > max_streak:
+		max_streak = streak
 	multiplier = _multiplier_for_streak(streak)
 	correct_answer_count += 1
 	var base_score := 250

@@ -2,7 +2,8 @@ extends Node
 ## Loads the supplied vocabulary CSV and builds a category-specific pool for every stage.
 
 const CSV_PATH := "res://data/vocabulary_latest.csv"
-const MAX_STAGES := 20
+const MAX_STAGES := 21
+const STAGE_RAID_BOSS := 21
 const REGULAR_STAGE_MAX_TOTAL_HP := 10
 const BOSS_STAGE_HP := {
 	3: 10,
@@ -12,6 +13,7 @@ const BOSS_STAGE_HP := {
 	15: 18,
 	18: 18,
 	20: 25,
+	21: 150,
 }
 
 const REGULAR_STAGE_CATEGORIES := {
@@ -30,7 +32,7 @@ const REGULAR_STAGE_CATEGORIES := {
 	19: ["weather and seasons"],
 }
 
-const BOSS_STAGES := [3, 6, 9, 12, 15, 18, 20]
+const BOSS_STAGES := [3, 6, 9, 12, 15, 18, 20, 21]
 
 var _entries_by_category: Dictionary = {}
 var _load_error := ""
@@ -106,6 +108,8 @@ func get_vocabulary_for_stage(stage: int) -> Array[Dictionary]:
 		return result
 	if not _loaded and not reload_vocabulary():
 		return result
+	if stage == STAGE_RAID_BOSS:
+		return get_all_vocabulary()
 	if is_boss_stage(stage):
 		var seen_ids: Dictionary = {}
 		for preceding_stage in range(1, stage + 1):
@@ -129,6 +133,8 @@ func _get_regular_stage_vocabulary(stage: int) -> Array[Dictionary]:
 
 func get_categories_for_stage(stage: int) -> Array[String]:
 	var result: Array[String] = []
+	if stage == STAGE_RAID_BOSS:
+		return get_all_categories()
 	if is_boss_stage(stage):
 		var seen_categories: Dictionary = {}
 		for preceding_stage in range(1, stage + 1):
@@ -169,14 +175,37 @@ func get_stage_enemy_hp(stage: int) -> Dictionary:
 
 
 func get_stage_title(stage: int) -> String:
-	if stage == MAX_STAGES:
-		return "Final Boss"
-	if is_boss_stage(stage):
-		return "World Boss"
-	var categories := get_categories_for_stage(stage)
-	if categories.is_empty():
-		return "Vocabulary"
-	return str(categories[0]).capitalize()
+	return get_stage_display_topic(stage)
+
+
+func get_stage_display_topic(stage: int) -> String:
+	match stage:
+		1: return "Greetings"
+		2: return "Pronouns"
+		3: return "👑 Huge Knight"
+		4: return "Family"
+		5: return "Numbers"
+		6: return "👑 Pumpkin Jack"
+		7: return "Hobbies"
+		8: return "Days of Week"
+		9: return "👑 Mummy King"
+		10: return "Occupations"
+		11: return "Months"
+		12: return "👑 Stone Golem"
+		13: return "Places"
+		14: return "States & Moods"
+		15: return "👑 Ice Wizard"
+		16: return "Adjectives"
+		17: return "Common Nouns"
+		18: return "👑 Dark Knight"
+		19: return "Weather & Seasons"
+		20: return "🐉 Red Dragon"
+		21: return "🐉 Celestial Sovereign"
+		_: return "Vocabulary"
+
+
+func is_raid_boss_stage(stage: int) -> bool:
+	return stage == STAGE_RAID_BOSS
 
 
 func get_load_error() -> String:

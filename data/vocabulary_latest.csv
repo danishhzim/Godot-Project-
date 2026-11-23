@@ -1,166 +1,166 @@
-"UniqueID","Mandarin","Pinyin","English","Category"
-"vocab_001","你好","nǐ hǎo","Hello","greetings"
-"vocab_002","我","wǒ","Me","pronouns"
-"vocab_003","你","nǐ","You","pronouns"
-"vocab_004","我们","wǒ mén","We","pronouns"
-"vocab_005","你们","nǐ mén","You all","pronouns"
-"vocab_006","他们","tā mén","they","pronouns"
-"vocab_007","谢谢","xiè xiè","Thank you","phrases"
-"vocab_008","不客气","bù kè qì","You're welcome","phrases"
-"vocab_009","对不起","bào qiàn","Sorry","phrases"
-"vocab_010","没关系","méi guān xì","It doesn't matter","phrases"
-"vocab_011","好","hǎo","Good ","adjectives"
-"vocab_012","什么","shén me","What","questions"
-"vocab_013","名","míng","Name","nouns"
-"vocab_014","高兴","gāo xīng","Happy","adjectives"
-"vocab_015","他","tā","He","pronouns"
-"vocab_016","她","tā","She","pronouns"
-"vocab_017","学","xué","House","nouns"
-"vocab_018","再见","zài jiàn","Goodbye","greetings"
-"vocab_019","朋友","péng yǒu","Friend","nouns"
-"vocab_020","早上","zǎo shàng","Morning","time"
-"vocab_021","中午","zhōng wǔ","Noon","time"
-"vocab_022","晚上好","wǎn shàng hǎo","Good Night","greetings"
-"vocab_023","早上好","zǎo shàng hǎo","Good Morning","greetings"
-"vocab_024","中午好","zhōng wǔ hǎo","Good Afternoon ","greetings"
-"vocab_025","下午好","xià wǔ hǎo","Good Evening","greetings"
-"vocab_026","晚上","wǎn shàng","Night","time"
-"vocab_027","下午","xià wǔ","Evening","time"
-"vocab_028","老师","jiào shī","Teacher","nouns"
-"vocab_029","男","nán","Male","nouns"
-"vocab_030","女","nǚ","Female","nouns"
-"vocab_031","一 ","yī","One ","numbers"
-"vocab_032","二","èr","Two","numbers"
-"vocab_033","三","sān","Three","numbers"
-"vocab_034","四","sì","Four","numbers"
-"vocab_035","五","wǔ","Five","numbers"
-"vocab_036","六","liù","Six","numbers"
-"vocab_037","七","qī","Seven","numbers"
-"vocab_038","八","bā","Eight","numbers"
-"vocab_039","九","jiǔ","Nine","numbers"
-"vocab_040","十","shí","Ten","numbers"
-"vocab_041","家","jiā","Family","family"
-"vocab_042","人","rén","People","nouns"
-"vocab_043","欢迎","huān yíng","Welcome","greetings"
-"vocab_044","爸爸","bà bà","Papa","family"
-"vocab_045","妈妈","mā mā","Mama","family"
-"vocab_046","姐姐","jiě jiě","Elder Sister","family"
-"vocab_047","哥哥","gē gē","Elder Brother","family"
-"vocab_048","弟弟","dì dì","Younger Brother","family"
-"vocab_049","妹妹","mèi mèi","Younger Sister","family"
-"vocab_050","学生","xué shēng","Student","nouns"
-"vocab_051","同学","tóng xué","Classmate","nouns"
-"vocab_052","漂亮的","piāo liàng","Pretty","adjectives"
-"vocab_053","英俊的","shuài qì","Handsome","adjectives"
-"vocab_054","儿子","ér zǐ","Son","family"
-"vocab_055","女儿","nǚ ér","Daughter","family"
-"vocab_056","兄弟姐妹","xiōng dì jiě mèi","Siblings","family"
-"vocab_057","太太","tài tài","Wife","family"
-"vocab_058","先生","xiān shēng","Husband","family"
-"vocab_059","孩子","hái zǐ","Children","family"
-"vocab_060","家人","jiā rén","Family Members","family"
-"vocab_061","爷爷","yé yé","Grandfather (Paternal)","family"
-"vocab_062","奶奶","nǎi nǎi","Grandmother (Paternal)","family"
-"vocab_063","外公","wài gōng","Grandfather (Maternal)","family"
-"vocab_064","外婆","wài pó","Grandmother (Maternal)","family"
-"vocab_065","一月","yī yuè","January","month"
-"vocab_066","二月","èr yuè","February","month"
-"vocab_067","行进","sān yuè","March","month"
-"vocab_068","四月","sì yuè","April","month"
-"vocab_069","可能","wǔ yuè","May","month"
-"vocab_070","六月","liù yuè","June","month"
-"vocab_071","七月","qī yuè","July","month"
-"vocab_072","八月","bā yuè","August","month"
-"vocab_073","九月","jiǔ yuè","September","month"
-"vocab_074","十月","shí yuè","October","month"
-"vocab_075","十一月","shí yī yuè","November","month"
-"vocab_076","十二月","shí èr yuè","December","month"
-"vocab_077","医生","yīshēng","Doctor","occupations"
-"vocab_078","警察","jǐngchá","Police","occupations"
-"vocab_079","会计","kuàijìshī","Accountant","occupations"
-"vocab_080","公务员","gōngwùyuán","Civil Servant","occupations"
-"vocab_081","经理","jīnglǐ ","Manager","occupations"
-"vocab_082","工程师","gōngchéngshī","Engineer","occupations"
-"vocab_083","医院","yīyuàn","Hospital","places"
-"vocab_084","警察局","jǐngchájú","Police Station","places"
-"vocab_085","玛拉科技大学","Mǎlā Gōngyì Dàxué","University Technology MARA","places"
-"vocab_086","银行","yínháng","Bank","places"
-"vocab_087","购物中心","gòuwù zhōngxīn","Shopping Centre","places"
-"vocab_088","今天","jīntiān","Today","time"
-"vocab_089","昨天","zuótiān","Yesterday","time"
-"vocab_090","明天","míngtiān","Tomorrow","time"
-"vocab_091","生日快乐 ","shēngrì kuàilè","Happy Birthday ","phrases"
-"vocab_092","工作","gōngzuò","Work","nouns"
-"vocab_093","沙阿南","shā'ānán","Shah Alam","capital"
-"vocab_094","吉隆坡","jílóngpō","Kuala Lumpur","capital"
-"vocab_095","怡保","yíbǎo","Ipoh","capital"
-"vocab_096","关丹","guāndān","Kuantan","capital"
-"vocab_097","古晋","gǔjīn","Kuching","state"
-"vocab_098","砂拉越","shālāyuè","Sarawak","state"
-"vocab_099","吉打","jídǎ","Kedah","state"
-"vocab_100","柔佛","róufó","Johor","state"
-"vocab_101","吉兰丹","jílándān","Kelantan","state"
-"vocab_102","雪兰莪","xuělán'é","Selangor","state"
-"vocab_103","律师","Lǜshī","Lawyer","occupations"
-"vocab_104","讲师","Jiǎngshī","Lecturer","occupations"
-"vocab_105","商人","Shāngrén","Businessman","occupations"
-"vocab_106","护士","Hùshi","Nurse","occupations"
-"vocab_107","秘书","Mìshū","Secretary","occupations"
-"vocab_108","农民","Nóngmín","Farmer","occupations"
-"vocab_109","厨师","Chúshī","Chef","occupations"
-"vocab_110","设计师","Shèjìshī","Designer","occupations"
-"vocab_111","诊所","Zhěnsuǒ","Clinic","places"
-"vocab_112","周一","Xīngqīyī / Zhōuyī","Monday","day"
-"vocab_113","周二 ","Xīngqī'èr / Zhōu'èr","Tuesday ","day"
-"vocab_114","周三","Xīngqīsān / Zhōusān","Wednesday","day"
-"vocab_115","周四","Xīngqīsì / Zhōusì","Thursday","day"
-"vocab_116","星期五","Xīngqīwǔ / Zhōuwǔ","Friday","day"
-"vocab_117","周六","Xīngqīliù / Zhōuliù","Saturday","day"
-"vocab_118","星期日","Xīngqīrì / Zhōurì","Sunday","day"
-"vocab_119","图书馆","Túshūguǎn","Library","places"
-"vocab_120","爱好","Àihào","Hobbies","hobbies and activities"
-"vocab_121","上网","Shàngwǎng","Surf the internet ","hobbies and activities"
-"vocab_122","玩游戏","Wán yóuxì","play games","hobbies and activities"
-"vocab_123","跳舞","Tiàowǔ","dance","hobbies and activities"
-"vocab_124","唱歌","Chànggē","sing","hobbies and activities"
-"vocab_125","听歌","Tīnggē","listen to song","hobbies and activities"
-"vocab_126","看电视","Kàn diànshì","Watch TV","hobbies and activities"
-"vocab_127","看电影","Kàn diànyǐng","watch movies ","hobbies and activities"
-"vocab_128","看书","Kànshū","read books","hobbies and activities"
-"vocab_129","打保龄球","Dǎ bǎolíngqiú","play bowling","hobbies and activities"
-"vocab_130","运动","Yùndòng","Exercise/Sports","hobbies and activities"
-"vocab_131","跑步","Pǎobù","Run/jogging","hobbies and activities"
-"vocab_132","游泳","Yóuyǒng","swim/swimming","hobbies and activities"
-"vocab_133","打羽毛球","Dǎ yǔmáoqiú","play badminton","hobbies and activities"
-"vocab_134","打保龄球","Dǎ bǎolíngqiú","play bowling","hobbies and activities"
-"vocab_135","踢足球","Tī zúqiú","play soccerball/football","hobbies and activities"
-"vocab_136","踢藤球","Tī téngqiú","play sepak takraw","hobbies and activities"
-"vocab_137","玻璃市","Bōlíshì","Perlis","state"
-"vocab_138","槟城","Bīnchéng","Penang","state"
-"vocab_139","霹雳","Pīlì","Perak","state"
-"vocab_140","森美兰","Sēnměilán","Negeri Sembilan","state"
-"vocab_141","马六甲","Mǎliùjiǎ","Melaka","state"
-"vocab_142","彭亨","Pénghēng","Pahang","state"
-"vocab_143","登嘉楼","Dēngjiālóu","Terengganu","state"
-"vocab_144","沙巴","Shābā","Sabah","state"
-"vocab_145","布城","Bùchéng","Putrajaya","state"
-"vocab_146","纳闽","Nàmǐn","Labuan","state"
-"vocab_147","加央","Jiāyāng","Kangar","capital"
-"vocab_148","亚罗士打","Yàluóshìdǎ","Alor Setar","capital"
-"vocab_149","乔治市","Qiáozhìshì","George Town","capital"
-"vocab_150","芙蓉","Fúróng","Seremban","capital"
-"vocab_151","马六甲市","Mǎliùjiǎshì","Melaka City","capital"
-"vocab_152","新山","Xīnshān","Johor Bahru","capital"
-"vocab_153","哥打峇鲁","Gēdǎbālǔ","Kota Bharu","capital"
-"vocab_154","瓜拉登嘉楼","Guālādēngjiālóu","Kuala Terengganu","capital"
-"vocab_155","亚庇","Yàbì","Kota Kinabalu","capital"
-"vocab_156","天气","Tiānqì","Weather","weather and seasons"
-"vocab_157","四季","Sìjì","Four Seasons","weather and seasons"
-"vocab_158","阴天","Yīntiān","Cloudy day","weather and seasons"
-"vocab_159","春天","Chūntiān","Spring","weather and seasons"
-"vocab_160","雨天","Yǔtiān","Rainy day","weather and seasons"
-"vocab_161","夏天","Xiàtiān","Summer","weather and seasons"
-"vocab_162","下雨","Xià yǔ","To rain/Raining","weather and seasons"
-"vocab_163","秋天","Qiūtiān","Autumn","weather and seasons"
-"vocab_164","下雪","Xià xuě","snow","weather and seasons"
-"vocab_165","冬天","Dōngtiān","winter","weather and seasons"
+UniqueID,Mandarin,Pinyin,English,Category
+vocab_001,你好,nǐ hǎo,Hello,greetings
+vocab_002,我,wǒ,Me,pronouns
+vocab_003,你,nǐ,You,pronouns
+vocab_004,我们,wǒ mén,We,pronouns
+vocab_005,你们,nǐ mén,You all,pronouns
+vocab_006,他们,tā mén,they,pronouns
+vocab_007,谢谢,xiè xiè,Thank you,phrases
+vocab_008,不客气,bù kè qì,You're welcome,phrases
+vocab_009,对不起,duì bu qǐ,Sorry,phrases
+vocab_010,没关系,méi guān xì,It doesn't matter,phrases
+vocab_011,好,hǎo,Good ,adjectives
+vocab_012,什么,shén me,What,questions
+vocab_013,名,míng,Name,nouns
+vocab_014,高兴,gāo xīng,Happy,adjectives
+vocab_015,他,tā,He,pronouns
+vocab_016,她,tā,She,pronouns
+vocab_017,学,xué,House,nouns
+vocab_018,再见,zài jiàn,Goodbye,greetings
+vocab_019,朋友,péng yǒu,Friend,nouns
+vocab_020,早上,zǎo shàng,Morning,time
+vocab_021,中午,zhōng wǔ,Noon,time
+vocab_022,晚上好,wǎn shàng hǎo,Good Night,greetings
+vocab_023,早上好,zǎo shàng hǎo,Good Morning,greetings
+vocab_024,中午好,zhōng wǔ hǎo,Good Afternoon ,greetings
+vocab_025,下午好,xià wǔ hǎo,Good Evening,greetings
+vocab_026,晚上,wǎn shàng,Night,time
+vocab_027,下午,xià wǔ,Evening,time
+vocab_028,老师,jiào shī,Teacher,nouns
+vocab_029,男,nán,Male,nouns
+vocab_030,女,nǚ,Female,nouns
+vocab_031,一 ,yī,One ,numbers
+vocab_032,二,èr,Two,numbers
+vocab_033,三,sān,Three,numbers
+vocab_034,四,sì,Four,numbers
+vocab_035,五,wǔ,Five,numbers
+vocab_036,六,liù,Six,numbers
+vocab_037,七,qī,Seven,numbers
+vocab_038,八,bā,Eight,numbers
+vocab_039,九,jiǔ,Nine,numbers
+vocab_040,十,shí,Ten,numbers
+vocab_041,家,jiā,Family,family
+vocab_042,人,rén,People,nouns
+vocab_043,欢迎,huān yíng,Welcome,greetings
+vocab_044,爸爸,bà bà,Papa,family
+vocab_045,妈妈,mā mā,Mama,family
+vocab_046,姐姐,jiě jiě,Elder Sister,family
+vocab_047,哥哥,gē gē,Elder Brother,family
+vocab_048,弟弟,dì dì,Younger Brother,family
+vocab_049,妹妹,mèi mèi,Younger Sister,family
+vocab_050,学生,xué shēng,Student,nouns
+vocab_051,同学,tóng xué,Classmate,nouns
+vocab_052,漂亮,piào liang,Pretty,adjectives
+vocab_053,帅气,shuài qì,Handsome,adjectives
+vocab_054,儿子,ér zǐ,Son,family
+vocab_055,女儿,nǚ ér,Daughter,family
+vocab_056,兄弟姐妹,xiōng dì jiě mèi,Siblings,family
+vocab_057,太太,tài tài,Wife,family
+vocab_058,先生,xiān shēng,Husband,family
+vocab_059,孩子,hái zǐ,Children,family
+vocab_060,家人,jiā rén,Family Members,family
+vocab_061,爷爷,yé yé,Grandfather (Paternal),family
+vocab_062,奶奶,nǎi nǎi,Grandmother (Paternal),family
+vocab_063,外公,wài gōng,Grandfather (Maternal),family
+vocab_064,外婆,wài pó,Grandmother (Maternal),family
+vocab_065,一月,yī yuè,January,month
+vocab_066,二月,èr yuè,February,month
+vocab_067,三月,Sān yuè,March,month
+vocab_068,四月,sì yuè,April,month
+vocab_069,五月,Wǔyuè,May,month
+vocab_070,六月,liù yuè,June,month
+vocab_071,七月,qī yuè,July,month
+vocab_072,八月,bā yuè,August,month
+vocab_073,九月,jiǔ yuè,September,month
+vocab_074,十月,shí yuè,October,month
+vocab_075,十一月,shí yī yuè,November,month
+vocab_076,十二月,shí èr yuè,December,month
+vocab_077,医生,yīshēng,Doctor,occupations
+vocab_078,警察,jǐngchá,Police,occupations
+vocab_079,会计,kuàijì,Accountant,occupations
+vocab_080,公务员,gōngwùyuán,Civil Servant,occupations
+vocab_081,经理,jīnglǐ ,Manager,occupations
+vocab_082,工程师,gōngchéngshī,Engineer,occupations
+vocab_083,医院,yīyuàn,Hospital,places
+vocab_084,警察局,jǐngchájú,Police Station,places
+vocab_085,玛拉科技大学,Mǎlā Gōngyì Dàxué,University Technology MARA,places
+vocab_086,银行,yínháng,Bank,places
+vocab_087,购物中心,gòuwù zhōngxīn,Shopping Centre,places
+vocab_088,今天,jīntiān,Today,time
+vocab_089,昨天,zuótiān,Yesterday,time
+vocab_090,明天,míngtiān,Tomorrow,time
+vocab_091,生日快乐 ,shēngrì kuàilè,Happy Birthday ,phrases
+vocab_092,工作,gōngzuò,Work,nouns
+vocab_093,沙阿南,shā'ānán,Shah Alam,capital
+vocab_094,吉隆坡,jílóngpō,Kuala Lumpur,capital
+vocab_095,怡保,yíbǎo,Ipoh,capital
+vocab_096,关丹,guāndān,Kuantan,capital
+vocab_097,古晋,gǔjīn,Kuching,state
+vocab_098,砂拉越,shālāyuè,Sarawak,state
+vocab_099,吉打,jídǎ,Kedah,state
+vocab_100,柔佛,róufó,Johor,state
+vocab_101,吉兰丹,jílándān,Kelantan,state
+vocab_102,雪兰莪,xuělán'é,Selangor,state
+vocab_103,律师,Lǜshī,Lawyer,occupations
+vocab_104,讲师,Jiǎngshī,Lecturer,occupations
+vocab_105,商人,Shāngrén,Businessman,occupations
+vocab_106,护士,Hùshi,Nurse,occupations
+vocab_107,秘书,Mìshū,Secretary,occupations
+vocab_108,农民,Nóngmín,Farmer,occupations
+vocab_109,厨师,Chúshī,Chef,occupations
+vocab_110,设计师,Shèjìshī,Designer,occupations
+vocab_111,诊所,Zhěnsuǒ,Clinic,places
+vocab_112,周一,Zhōuyī,Monday,day
+vocab_113,周二,Zhōu'èr,Tuesday,day
+vocab_114,周三,Zhōusān,Wednesday,day
+vocab_115,周四,Zhōusì,Thursday,day
+vocab_116,周五,Zhōuwǔ,Friday,day
+vocab_117,周六,Zhōuliù,Saturday,day
+vocab_118,周日,Zhōurì,Sunday,day
+vocab_119,图书馆,Túshūguǎn,Library,places
+vocab_120,爱好,Àihào,Hobbies,hobbies and activities
+vocab_121,上网,Shàngwǎng,Surf the internet ,hobbies and activities
+vocab_122,玩游戏,Wán yóuxì,play games,hobbies and activities
+vocab_123,跳舞,Tiàowǔ,dance,hobbies and activities
+vocab_124,唱歌,Chànggē,sing,hobbies and activities
+vocab_125,听歌,Tīnggē,listen to song,hobbies and activities
+vocab_126,看电视,Kàn diànshì,Watch TV,hobbies and activities
+vocab_127,看电影,Kàn diànyǐng,watch movies ,hobbies and activities
+vocab_128,看书,Kànshū,read books,hobbies and activities
+vocab_129,打保龄球,Dǎ bǎolíngqiú,play bowling,hobbies and activities
+vocab_130,运动,Yùndòng,Exercise/Sports,hobbies and activities
+vocab_131,跑步,Pǎobù,Run/jogging,hobbies and activities
+vocab_132,游泳,Yóuyǒng,swim/swimming,hobbies and activities
+vocab_133,打羽毛球,Dǎ yǔmáoqiú,play badminton,hobbies and activities
+vocab_134,打保龄球,Dǎ bǎolíngqiú,play bowling,hobbies and activities
+vocab_135,踢足球,Tī zúqiú,play soccerball/football,hobbies and activities
+vocab_136,踢藤球,Tī téngqiú,play sepak takraw,hobbies and activities
+vocab_137,玻璃市,Bōlíshì,Perlis,state
+vocab_138,槟城,Bīnchéng,Penang,state
+vocab_139,霹雳,Pīlì,Perak,state
+vocab_140,森美兰,Sēnměilán,Negeri Sembilan,state
+vocab_141,马六甲,Mǎliùjiǎ,Melaka,state
+vocab_142,彭亨,Pénghēng,Pahang,state
+vocab_143,登嘉楼,Dēngjiālóu,Terengganu,state
+vocab_144,沙巴,Shābā,Sabah,state
+vocab_145,布城,Bùchéng,Putrajaya,state
+vocab_146,纳闽,Nàmǐn,Labuan,state
+vocab_147,加央,Jiāyāng,Kangar,capital
+vocab_148,亚罗士打,Yàluóshìdǎ,Alor Setar,capital
+vocab_149,乔治市,Qiáozhìshì,George Town,capital
+vocab_150,芙蓉,Fúróng,Seremban,capital
+vocab_151,马六甲市,Mǎliùjiǎshì,Melaka City,capital
+vocab_152,新山,Xīnshān,Johor Bahru,capital
+vocab_153,哥打峇鲁,Gēdǎbālǔ,Kota Bharu,capital
+vocab_154,瓜拉登嘉楼,Guālādēngjiālóu,Kuala Terengganu,capital
+vocab_155,亚庇,Yàbì,Kota Kinabalu,capital
+vocab_156,天气,Tiānqì,Weather,weather and seasons
+vocab_157,四季,Sìjì,Four Seasons,weather and seasons
+vocab_158,阴天,Yīntiān,Cloudy day,weather and seasons
+vocab_159,春天,Chūntiān,Spring,weather and seasons
+vocab_160,雨天,Yǔtiān,Rainy day,weather and seasons
+vocab_161,夏天,Xiàtiān,Summer,weather and seasons
+vocab_162,下雨,Xià yǔ,To rain/Raining,weather and seasons
+vocab_163,秋天,Qiūtiān,Autumn,weather and seasons
+vocab_164,下雪,Xià xuě,snow,weather and seasons
+vocab_165,冬天,Dōngtiān,winter,weather and seasons

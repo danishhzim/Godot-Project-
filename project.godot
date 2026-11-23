@@ -25,6 +25,7 @@ Global="*res://global.gd"
 Curriculum="*res://curriculum.gd"
 Firebase="*uid://cvb26atjckwlq"
 DatabaseManager="*res://database_manager.gd"
+AudioManager="*res://audio_manager.gd"
 
 [display]
 
