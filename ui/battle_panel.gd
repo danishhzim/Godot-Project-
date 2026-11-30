@@ -5,6 +5,7 @@ extends Control
 signal battle_won(stage_level: int)
 signal battle_lost(stage_level: int)
 signal return_requested
+signal auto_play_stop_requested
 
 const PLAYER_MAX_HP := 3
 const GRUNTS_PER_STAGE := 2
@@ -18,6 +19,9 @@ const SCORE_MANAGER_SCRIPT := preload("res://combat/score_manager.gd")
 const POWERUP_CATALOG := preload("res://combat/powerup_catalog.gd")
 const POWERUP_VFX_SCRIPT := preload("res://combat/powerup_vfx.gd")
 const TUTORIAL_GUIDE_SCRIPT := preload("res://ui/tutorial_guide.gd")
+const FONT_PIXEL_BOLD: Font = preload("res://assets/fonts/font_pixel_bold.tres")
+const FONT_PIXEL_REGULAR: Font = preload("res://assets/fonts/font_pixel_regular.tres")
+const FONT_HANZI: Font = preload("res://assets/fonts/font_hanzi.tres")
 
 # Art Direction Color Palette (matching Battlefield UI Design)
 const INK := Color("203A32") # Deep forest / text & outlines
@@ -63,6 +67,18 @@ var _audio_replay_btn: Button = null
 var _milestone_reshuffle_modal: Control = null
 var _stage_level := 1
 var _player_hp := PLAYER_MAX_HP
+var auto_play_enabled := false
+var _auto_play_elapsed: float = 0.0
+var _auto_play_next_delay: float = 1.25
+var _auto_play_used_power := false
+var _auto_play_result_timer: float = 0.0
+var _auto_play_dialog_timer: float = 0.0
+var _auto_play_stop_btn: Button = null
+var _auto_play_milestone_modal: Control = null
+var _auto_play_milestone_swap_btn: Button = null
+var _auto_play_milestone_resume_btn: Button = null
+var _auto_play_milestone_timer: float = 0.0
+var _auto_play_milestone_swapped := false
 var _player_max_hp := PLAYER_MAX_HP
 var _grunt_number := 1
 var _enemy_hp := 1
@@ -79,6 +95,7 @@ var _power_charges: Dictionary = {}
 var _spent_powerups: Dictionary = {}
 var _power_buttons: Dictionary = {}
 var _powerups_used := false
+var _powerups_used_count: int = 0
 var _second_wind_armed := false
 var _second_wind_retry_available := false
 var _double_score_armed := false
@@ -208,7 +225,7 @@ func _ready() -> void:
 	_result_overlay.visible = false
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _battle_active and _time_stop_active:
 		_timer_label.text = "Time Stop: %.1f s" % _time_stop_timer.time_left
 		_timer_bar.max_value = TIME_STOP_SECONDS
@@ -217,6 +234,129 @@ func _process(_delta: float) -> void:
 		_timer_label.text = "Time: %.1f s" % _question_timer.time_left
 		_timer_bar.max_value = QUESTION_SECONDS
 		_timer_bar.value = _question_timer.time_left
+	if auto_play_enabled and visible:
+		_tick_auto_play(delta)
+
+
+func set_auto_play_enabled(enabled: bool) -> void:
+	auto_play_enabled = enabled
+	_auto_play_elapsed = 0.0
+	_auto_play_result_timer = 0.0
+	_auto_play_dialog_timer = 0.0
+	_auto_play_used_power = false
+	_auto_play_next_delay = randf_range(0.95, 1.65)
+	if enabled and not is_instance_valid(_auto_play_stop_btn):
+		_auto_play_stop_btn = Button.new()
+		_auto_play_stop_btn.name = "BattleStopAutoDemoBtn"
+		_auto_play_stop_btn.text = "■ STOP DEMO"
+		_auto_play_stop_btn.anchor_left = 0.5
+		_auto_play_stop_btn.anchor_right = 0.5
+		_auto_play_stop_btn.anchor_top = 0.0
+		_auto_play_stop_btn.anchor_bottom = 0.0
+		_auto_play_stop_btn.offset_left = -74.0
+		_auto_play_stop_btn.offset_right = 74.0
+		var top_safe := _get_top_safe_margin()
+		_auto_play_stop_btn.offset_top = top_safe + 2.0
+		_auto_play_stop_btn.offset_bottom = top_safe + 38.0
+		_auto_play_stop_btn.z_index = 90
+		_apply_pixel_button_theme(_auto_play_stop_btn, CRIMSON, Color("6B1E1E"), Color("3E1010"), 13, WHITE, Vector2(148, 36))
+		_auto_play_stop_btn.pressed.connect(func() -> void:
+			set_auto_play_enabled(false)
+			auto_play_stop_requested.emit()
+		)
+		add_child(_auto_play_stop_btn)
+	if is_instance_valid(_auto_play_stop_btn):
+		_auto_play_stop_btn.visible = enabled
+
+
+func _tick_auto_play(delta: float) -> void:
+	# 1. Handle Milestone Card-Flip Reshuffle modal (Stage 21 Sovereign Raid)
+	if is_instance_valid(_auto_play_milestone_modal) and _auto_play_milestone_modal.visible:
+		_auto_play_milestone_timer += delta
+		if not _auto_play_milestone_swapped and _auto_play_milestone_timer >= 0.85:
+			_auto_play_milestone_swapped = true
+			if is_instance_valid(_auto_play_milestone_swap_btn) and not _auto_play_milestone_swap_btn.disabled:
+				_auto_play_milestone_swap_btn.pressed.emit()
+		elif _auto_play_milestone_swapped and _auto_play_milestone_timer >= 1.75:
+			if is_instance_valid(_auto_play_milestone_resume_btn):
+				_auto_play_milestone_resume_btn.pressed.emit()
+			_auto_play_milestone_modal = null
+			_auto_play_milestone_swap_btn = null
+			_auto_play_milestone_resume_btn = null
+			_auto_play_milestone_timer = 0.0
+			_auto_play_milestone_swapped = false
+		return
+
+	# 2. Handle pre-battle or mid-battle Tutorial / Dialogue overlay
+	if is_instance_valid(_tutorial_guide) and _tutorial_guide.visible:
+		_auto_play_dialog_timer += delta
+		if _auto_play_dialog_timer >= 1.15:
+			_auto_play_dialog_timer = 0.0
+			if _tutorial_guide.has_method("_on_next_pressed"):
+				_tutorial_guide.call("_on_next_pressed")
+			else:
+				_tutorial_guide.visible = false
+		return
+	_auto_play_dialog_timer = 0.0
+
+	# 3. Handle Result Overlay (Victory / Defeat -> return to Map after brief celebration)
+	if is_instance_valid(_result_overlay) and _result_overlay.visible:
+		_auto_play_result_timer += delta
+		if _auto_play_result_timer >= 1.45:
+			_auto_play_result_timer = 0.0
+			if has_node("%ReturnButton") and not %ReturnButton.disabled:
+				%ReturnButton.pressed.emit()
+		return
+	_auto_play_result_timer = 0.0
+
+	# 4. Active Quiz Turn — natural human thinking, Battle Power usage & occasional safe mistake
+	if not _battle_active or _question_locked:
+		_auto_play_elapsed = 0.0
+		_auto_play_used_power = false
+		return
+
+	_auto_play_elapsed += delta
+
+	# Trigger an equipped active Battle Power naturally (~30% chance per question when ready)
+	if not _auto_play_used_power and _auto_play_elapsed >= 0.45:
+		_auto_play_used_power = true
+		if randf() < 0.30:
+			var ready_powers: Array[Button] = []
+			for pid in _power_buttons:
+				var pbtn := _power_buttons[pid] as Button
+				if is_instance_valid(pbtn) and not pbtn.disabled:
+					ready_powers.append(pbtn)
+			if not ready_powers.is_empty():
+				var chosen_power: Button = ready_powers[randi() % ready_powers.size()]
+				chosen_power.pressed.emit()
+
+	if _auto_play_elapsed < _auto_play_next_delay:
+		return
+
+	var correct_btn: Button = null
+	var wrong_btns: Array[Button] = []
+	for child in _answer_grid.get_children():
+		var btn := child as Button
+		if not is_instance_valid(btn) or btn.disabled or not btn.visible:
+			continue
+		if bool(btn.get_meta("is_correct", false)):
+			correct_btn = btn
+		else:
+			wrong_btns.append(btn)
+
+	if correct_btn == null:
+		return
+
+	# Realistic human-like play: ~13% chance to make a mistake ONLY when HP >= 2 so the player always wins
+	var mistake_chance := 0.10 if _stage_level == 21 else 0.14
+	var chosen_btn: Button = correct_btn
+	if _player_hp >= 2 and not wrong_btns.is_empty() and randf() < mistake_chance:
+		chosen_btn = wrong_btns[randi() % wrong_btns.size()]
+
+	_auto_play_elapsed = 0.0
+	_auto_play_used_power = false
+	_auto_play_next_delay = randf_range(0.75, 1.25) if _stage_level == 21 else randf_range(1.05, 1.85)
+	_on_answer_pressed(chosen_btn)
 
 
 func start_stage(stage_level: int, stage_vocabulary: Array[Dictionary] = []) -> void:
@@ -241,6 +381,7 @@ func start_stage(stage_level: int, stage_vocabulary: Array[Dictionary] = []) -> 
 	_milestones_hit.clear()
 	_question_mode = "normal"
 	_powerups_used = false
+	_powerups_used_count = 0
 	_second_wind_armed = false
 	_second_wind_retry_available = false
 	_double_score_armed = false
@@ -303,6 +444,8 @@ func start_stage(stage_level: int, stage_vocabulary: Array[Dictionary] = []) -> 
 	_update_player_hp()
 	_update_enemy_status()
 	%SettingsButton.disabled = true
+	_layout_combatants(true)
+	call_deferred("_layout_combatants", true)
 	if not Global.has_seen_tutorial("combat_intro"):
 		_show_combat_tutorial()
 	elif _boss_encounter_active and not Global.has_seen_tutorial("story_boss_pre_%d" % _stage_level):
@@ -333,40 +476,47 @@ func _show_combat_tutorial() -> void:
 		{
 			"pose": "staff",
 			"title": "Welcome to the Battlefield!",
-			"body": "Young warrior, vocabulary is your ultimate weapon! Answer Mandarin translation questions before the timer runs out to unleash your martial strikes.",
+			"body": "Young warrior, vocabulary is your ultimate weapon! Answer Mandarin questions before time runs out to unleash your martial strikes.",
 			"cta": "Next ▸",
 			"pointer_text": "⚔ Your Hero vs The Enemy",
-			"pointer_pos": Vector2(230, 240),
+			"target_control": _battle_arena,
+			"pointer_inside_top": true,
 		},
 		{
 			"pose": "front",
 			"title": "Hearts & Enemy Health",
-			"body": "You have 3 Hearts on the top-left. Each wrong answer or expired timer costs 1 Heart. When you answer correctly, you strike and deplete the enemy's HP bar!",
+			"body": "You have 3 Hearts on the top-right and the Enemy HP bar on the top-left. Wrong answers cost 1 Heart; correct answers strike the enemy!",
 			"cta": "Next ▸",
-			"pointer_text": "💚 3 Player Hearts · Enemy HP",
-			"pointer_pos": Vector2(120, 110),
+			"pointer_text": "⬆ Enemy HP (Left) · 💚 3 Hearts (Right)",
+			"target_control": %TopStatusZone,
 		},
 		{
 			"pose": "staff",
 			"title": "10-Second Timer & Combos",
-			"body": "Every question has a 10-second timer. The faster you strike, the more bonus points you earn! Consecutive correct answers build your Combo Streak for massive score multipliers!",
+			"body": "Every question has a 10-second timer at the bottom. Faster answers earn bonus points, and streaks build your Combo Multiplier!",
 			"cta": "Next ▸",
-			"pointer_text": "⏱ 10s Timer & Streak Multiplier",
-			"pointer_pos": Vector2(210, 640),
+			"banner_pos": "top",
+			"pointer_text": "⬇ 10-Second Timer Bar",
+			"target_control": %TimerBar,
 		},
 		{
 			"pose": "front",
 			"title": "Translations & Power Charms",
-			"body": "Tap the matching English meaning to attack! Tap 🔊 on the card to hear authentic pronunciation. Equip Power Charms before battle to gain special shields and double points!",
+			"body": "Tap the matching English meaning below to attack! Equip Power Charms before battle for special shields and bonus points.",
 			"cta": "To Battle! ⚔",
-			"pointer_text": "👇 Tap Correct Meaning",
-			"pointer_pos": Vector2(230, 830),
+			"banner_pos": "top",
+			"pointer_text": "👇 Tap the Correct Meaning Below",
+			"target_control": _answer_grid,
 		},
 	]
 	_tutorial_guide.call("show_tutorial", "combat_intro", steps)
 
 
-func _on_battle_tutorial_dismissed(_key: String) -> void:
+func _on_battle_tutorial_dismissed(key: String) -> void:
+	if key.begins_with("story_boss_post_"):
+		if is_instance_valid(_result_overlay):
+			_result_overlay.visible = true
+		return
 	if _battle_active and is_inside_tree():
 		_run_countdown()
 
@@ -1154,7 +1304,8 @@ func _finish_battle(won: bool) -> void:
 	_countdown_overlay.visible = false
 	%SettingsButton.disabled = true
 	_timer_label.text = ""
-	_result_overlay.visible = true
+	var will_show_boss_post_story := won and _boss_encounter_active and is_instance_valid(_tutorial_guide) and not Global.has_seen_tutorial("story_boss_post_%d" % _stage_level)
+	_result_overlay.visible = not will_show_boss_post_story
 	%RetryButton.visible = not won
 	%ReturnButton.visible = true
 	%ReturnButton.text = "Return to Level Map" if won else "Return to Play"
@@ -1194,9 +1345,11 @@ func _finish_battle(won: bool) -> void:
 	if won:
 		if _stage_level == 21:
 			%ResultMessage.text = "⚡ DIVINE ASCENSION! You conquered the 150 HP Celestial Sovereign and awakened the Celestial Lexicon!"
-			Global.raid_boss_clears += 1
-			Global.raid_boss_best_score = maxi(Global.raid_boss_best_score, stage_score)
-			Global._save_progress()
+			var raid_elapsed := 0.0
+			if _battle_started_msec > 0:
+				raid_elapsed = float(Time.get_ticks_msec() - _battle_started_msec) / 1000.0
+			Global.record_raid_clear(stage_score, raid_elapsed)
+			Global.record_raid_boss_battle("celestial_sovereign", true, stage_score, raid_elapsed, _powerups_used_count, correct_cnt, answered_cnt)
 		elif _stage_level == 20:
 			%ResultMessage.text = "Congratulations! You defeated the Red Dragon! The Celestial Sovereign Sanctum (Stage 21) is now unlocked!"
 		elif Curriculum.is_boss_stage(_stage_level):
@@ -1249,9 +1402,22 @@ func _finish_battle(won: bool) -> void:
 	else:
 		var messages: Array[String] = ["Keep practicing!", "Don't give up!", "Review your vocabulary!", "Almost had it!"]
 		%ResultMessage.text = messages.pick_random()
-		%ResultMessage.text += "\nFinal Score: %s pts" % _format_score(stage_score)
-		if prev_highest > 0:
-			%ResultMessage.text += " (Highest Score: %s pts)" % _format_score(prev_highest)
+		if _stage_level == 21:
+			var raid_loss_elapsed := 0.0
+			if _battle_started_msec > 0:
+				raid_loss_elapsed = float(Time.get_ticks_msec() - _battle_started_msec) / 1000.0
+			Global.record_raid_boss_battle("celestial_sovereign", false, stage_score, raid_loss_elapsed, _powerups_used_count, correct_cnt, answered_cnt)
+		if _stage_level == 21 and stage_score > 0:
+			var stage_best_updated := Global.record_stage_score(_stage_level, stage_score)
+			var raid_best_updated := Global.record_raid_score_attempt(stage_score)
+			if stage_best_updated or raid_best_updated:
+				%ResultMessage.text += "\nRaid Score: %s pts (New Highest Raid Score!)" % _format_score(stage_score)
+			else:
+				%ResultMessage.text += "\nRaid Score: %s pts (Best Raid Score: %s pts)" % [_format_score(stage_score), _format_score(maxi(prev_highest, Global.raid_boss_best_score))]
+		else:
+			%ResultMessage.text += "\nFinal Score: %s pts" % _format_score(stage_score)
+			if prev_highest > 0:
+				%ResultMessage.text += " (Highest Score: %s pts)" % _format_score(prev_highest)
 		battle_lost.emit(_stage_level)
 	_populate_mistake_review_ui()
 
@@ -1284,19 +1450,13 @@ func _show_audio_trial_replay_button(should_show: bool) -> void:
 		_audio_replay_btn = Button.new()
 		_audio_replay_btn.name = "AudioTrialReplayButton"
 		_audio_replay_btn.text = "🔊 Replay Pronunciation"
-		_apply_pixel_button_theme(_audio_replay_btn, JADE, JADE_BORDER, JADE_SHADOW, 15, WHITE, Vector2(230, 40))
+		_audio_replay_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		_audio_replay_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_apply_pixel_button_theme(_audio_replay_btn, JADE, JADE_BORDER, JADE_SHADOW, 16, WHITE, Vector2(268, 46))
 		_audio_replay_btn.pressed.connect(_play_current_pronunciation)
-		var qc := get_node_or_null("%QuestionCard") as Control
-		if is_instance_valid(qc):
-			qc.add_child(_audio_replay_btn)
-			_audio_replay_btn.anchor_left = 0.5
-			_audio_replay_btn.anchor_right = 0.5
-			_audio_replay_btn.anchor_top = 1.0
-			_audio_replay_btn.anchor_bottom = 1.0
-			_audio_replay_btn.offset_left = -115.0
-			_audio_replay_btn.offset_right = 115.0
-			_audio_replay_btn.offset_top = -48.0
-			_audio_replay_btn.offset_bottom = -8.0
+		var prompt_box := %PinyinLabel.get_parent() if has_node("%PinyinLabel") else null
+		if is_instance_valid(prompt_box):
+			prompt_box.add_child(_audio_replay_btn)
 	if is_instance_valid(_audio_replay_btn):
 		_audio_replay_btn.visible = should_show
 
@@ -1359,7 +1519,7 @@ func _trigger_milestone_reshuffle(milestone_hp: int) -> void:
 	var title_lbl := Label.new()
 	title_lbl.text = "⚡ CELESTIAL RESURGENCE (%d HP MILESTONE)" % milestone_hp
 	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_lbl.add_theme_font_size_override("font_size", 21)
+	title_lbl.add_theme_font_size_override("font_size", 23)
 	title_lbl.add_theme_color_override("font_color", AMBER_GOLD)
 	layout.add_child(title_lbl)
 
@@ -1367,7 +1527,7 @@ func _trigger_milestone_reshuffle(milestone_hp: int) -> void:
 	sub_lbl.text = "Qi surges through your soul! Depleted powerups flip to new techniques.\nKeep your passives or tap Swap to roll a new technique!"
 	sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	sub_lbl.add_theme_font_size_override("font_size", 13)
+	sub_lbl.add_theme_font_size_override("font_size", 16)
 	sub_lbl.add_theme_color_override("font_color", Color("D0DDD6"))
 	layout.add_child(sub_lbl)
 
@@ -1425,14 +1585,14 @@ func _trigger_milestone_reshuffle(milestone_hp: int) -> void:
 		var name_lbl := Label.new()
 		name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		name_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		name_lbl.add_theme_font_size_override("font_size", 13)
+		name_lbl.add_theme_font_size_override("font_size", 16)
 		name_lbl.add_theme_color_override("font_color", INK)
 		name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		front_content.add_child(name_lbl)
 
 		var status_lbl := Label.new()
 		status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		status_lbl.add_theme_font_size_override("font_size", 11)
+		status_lbl.add_theme_font_size_override("font_size", 14)
 		status_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		front_content.add_child(status_lbl)
 
@@ -1579,6 +1739,12 @@ func _trigger_milestone_reshuffle(milestone_hp: int) -> void:
 			_frenzy_timer.paused = false
 	)
 
+	_auto_play_milestone_modal = modal
+	_auto_play_milestone_resume_btn = resume_btn
+	_auto_play_milestone_swap_btn = (card_nodes[0]["swap_btn"] as Button) if not card_nodes.is_empty() else null
+	_auto_play_milestone_timer = 0.0
+	_auto_play_milestone_swapped = false
+
 	while is_instance_valid(modal) and not signal_state["done"]:
 		await get_tree().process_frame
 
@@ -1610,7 +1776,7 @@ func _populate_mistake_review_ui() -> void:
 
 	var header := Label.new()
 	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	header.add_theme_font_size_override("font_size", 16)
+	header.add_theme_font_size_override("font_size", 19)
 	if _mistake_words.is_empty():
 		header.text = "✨ Perfect! No Mistake Words This Battle"
 		header.add_theme_color_override("font_color", JADE_DARK)
@@ -1661,13 +1827,13 @@ func _populate_mistake_review_ui() -> void:
 
 		var hz_lbl := Label.new()
 		hz_lbl.text = hanzi
-		hz_lbl.add_theme_font_size_override("font_size", 22)
+		hz_lbl.add_theme_font_size_override("font_size", 24)
 		hz_lbl.add_theme_color_override("font_color", INK)
 		word_col.add_child(hz_lbl)
 
 		var py_lbl := Label.new()
 		py_lbl.text = pinyin
-		py_lbl.add_theme_font_size_override("font_size", 13)
+		py_lbl.add_theme_font_size_override("font_size", 16)
 		py_lbl.add_theme_color_override("font_color", JADE_DARK)
 		word_col.add_child(py_lbl)
 
@@ -1680,14 +1846,14 @@ func _populate_mistake_review_ui() -> void:
 		var eng_lbl := Label.new()
 		eng_lbl.text = english
 		eng_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		eng_lbl.add_theme_font_size_override("font_size", 14)
+		eng_lbl.add_theme_font_size_override("font_size", 17)
 		eng_lbl.add_theme_color_override("font_color", INK)
 		eng_col.add_child(eng_lbl)
 
 		if misses > 1:
 			var miss_lbl := Label.new()
 			miss_lbl.text = "Missed %d×" % misses
-			miss_lbl.add_theme_font_size_override("font_size", 11)
+			miss_lbl.add_theme_font_size_override("font_size", 14)
 			miss_lbl.add_theme_color_override("font_color", CRIMSON)
 			eng_col.add_child(miss_lbl)
 
@@ -1711,7 +1877,17 @@ func _refresh_powerup_tray() -> void:
 		child.queue_free()
 	_power_buttons.clear()
 	_power_up_tray.visible = not _equipped_powerups.is_empty()
-	for power_id in _equipped_powerups:
+	for slot_idx in range(3):
+		if slot_idx >= _equipped_powerups.size():
+			# Keep an invisible 1/3-width slot spacer so 1 or 2 equipped powers keep their exact individual box size without stretching
+			var empty_slot_spacer := Control.new()
+			empty_slot_spacer.name = "EmptyPowerSlot_%d" % slot_idx
+			empty_slot_spacer.custom_minimum_size = Vector2(0, 56)
+			empty_slot_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			empty_slot_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_power_up_tray.add_child(empty_slot_spacer)
+			continue
+		var power_id := _equipped_powerups[slot_idx]
 		var definition := POWERUP_CATALOG.get_definition(power_id)
 		var button := Button.new()
 		button.custom_minimum_size = Vector2(0, 56)
@@ -1759,14 +1935,14 @@ func _refresh_powerup_tray() -> void:
 		var name_label := Label.new()
 		name_label.name = "NameLabel"
 		name_label.text = str(definition.get("name", power_id))
-		name_label.add_theme_font_size_override("font_size", 13)
+		name_label.add_theme_font_size_override("font_size", 16)
 		name_label.add_theme_color_override("font_color", INK)
 		name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		vbox.add_child(name_label)
 
 		var status_label := Label.new()
 		status_label.name = "StatusLabel"
-		status_label.add_theme_font_size_override("font_size", 11)
+		status_label.add_theme_font_size_override("font_size", 14)
 		status_label.add_theme_color_override("font_color", SAGE)
 		status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		vbox.add_child(status_label)
@@ -1849,6 +2025,7 @@ func _on_powerup_pressed(power_id: String) -> void:
 	if not _battle_active or _question_locked or _revert_animating or int(_power_charges.get(power_id, 0)) <= 0:
 		return
 	_powerups_used = true
+	_powerups_used_count += 1
 	_power_charges[power_id] = int(_power_charges[power_id]) - 1
 	if int(_power_charges[power_id]) <= 0:
 		_spent_powerups[power_id] = true
@@ -2159,7 +2336,7 @@ func _setup_battle_pause_audio_controls() -> void:
 
 	var m_lbl := Label.new()
 	m_lbl.text = "Music Volume"
-	m_lbl.add_theme_font_size_override("font_size", 14)
+	m_lbl.add_theme_font_size_override("font_size", 17)
 	m_lbl.add_theme_color_override("font_color", INK)
 	audio_box.add_child(m_lbl)
 
@@ -2172,7 +2349,7 @@ func _setup_battle_pause_audio_controls() -> void:
 
 	var s_lbl := Label.new()
 	s_lbl.text = "SFX Volume"
-	s_lbl.add_theme_font_size_override("font_size", 14)
+	s_lbl.add_theme_font_size_override("font_size", 17)
 	s_lbl.add_theme_color_override("font_color", INK)
 	audio_box.add_child(s_lbl)
 
@@ -2189,14 +2366,14 @@ func _setup_battle_pause_audio_controls() -> void:
 	_battle_mute_music_chk.text = "Mute BGM"
 	_battle_mute_music_chk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_battle_mute_music_chk.add_theme_color_override("font_color", INK)
-	_battle_mute_music_chk.add_theme_font_size_override("font_size", 14)
+	_battle_mute_music_chk.add_theme_font_size_override("font_size", 17)
 	toggles_row.add_child(_battle_mute_music_chk)
 
 	_battle_mute_sfx_chk = CheckButton.new()
 	_battle_mute_sfx_chk.text = "Mute SFX"
 	_battle_mute_sfx_chk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_battle_mute_sfx_chk.add_theme_color_override("font_color", INK)
-	_battle_mute_sfx_chk.add_theme_font_size_override("font_size", 14)
+	_battle_mute_sfx_chk.add_theme_font_size_override("font_size", 17)
 	toggles_row.add_child(_battle_mute_sfx_chk)
 	audio_box.add_child(toggles_row)
 
@@ -2465,7 +2642,7 @@ func _show_double_score_outcome(won_bonus: bool, points_delta: int) -> void:
 	var lbl := Label.new()
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	lbl.text = ("+2× BONUS! +%s pts" % _format_score(points_delta)) if won_bonus else "-1,000 pts (Double Score Penalty)"
-	lbl.add_theme_font_size_override("font_size", 14)
+	lbl.add_theme_font_size_override("font_size", 17)
 	lbl.add_theme_color_override("font_color", Color("7A4E00") if won_bonus else CRIMSON)
 	pill.add_child(lbl)
 	add_child(pill)
@@ -2510,7 +2687,7 @@ func _show_second_wind_banner(message: String) -> void:
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	lbl.text = message
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.add_theme_font_size_override("font_size", 14)
+	lbl.add_theme_font_size_override("font_size", 17)
 	lbl.add_theme_color_override("font_color", Color("6B4200"))
 	banner.add_child(lbl)
 	add_child(banner)
@@ -2811,11 +2988,25 @@ func _layout_combatants(force_reset: bool = false) -> void:
 			%EnemyNameLabel.offset_top = 77.0
 			%EnemyNameLabel.offset_bottom = 105.0
 	_enemy_home = Vector2(clampf(arena_width * enemy_x_ratio, arena_width * 0.58, arena_width - 72.0), enemy_y)
-	if not _battle_active or force_reset:
+	if not _battle_active or force_reset or _question_locked or (is_instance_valid(_tutorial_guide) and _tutorial_guide.visible):
 		_player_combatant.position = _player_home
 		_enemy_combatant.position = _enemy_home
 	_player_attack_marker.position = Vector2(47, -8)
 	_enemy_attack_marker.position = Vector2(-47, -8)
+
+
+func _get_top_safe_margin() -> float:
+	var safe := DisplayServer.get_display_safe_area()
+	var win_sz := DisplayServer.window_get_size()
+	var vp_h := get_viewport_rect().size.y
+	if vp_h <= 10.0:
+		vp_h = 1280.0
+	var safe_top_vp := 0.0
+	if win_sz.y > 0 and safe.position.y > 0:
+		safe_top_vp = float(safe.position.y) * (vp_h / float(win_sz.y))
+	if OS.has_feature("mobile") or safe_top_vp > 0.0:
+		return maxf(88.0, safe_top_vp + 26.0)
+	return 14.0
 
 
 func _apply_theme() -> void:
@@ -2824,6 +3015,11 @@ func _apply_theme() -> void:
 
 	if has_node("%TopStatusZone"):
 		%TopStatusZone.add_theme_stylebox_override("panel", _flat_card_style(CARD_BG, INK, 2, 0))
+		var top_safe := _get_top_safe_margin()
+		var status_margin := get_node_or_null("MainLayout/TopStatusZone/StatusMargin") as MarginContainer
+		if is_instance_valid(status_margin):
+			status_margin.add_theme_constant_override("margin_top", int(top_safe))
+		%TopStatusZone.custom_minimum_size.y = 148.0 + top_safe
 	if has_node("%QuizZone"):
 		%QuizZone.add_theme_stylebox_override("panel", _flat_card_style(PARCHMENT, INK, 0, 0))
 
@@ -2832,48 +3028,68 @@ func _apply_theme() -> void:
 	%SettingsCard.add_theme_stylebox_override("panel", _flat_card_style(CARD_BG, INK, 2, 6))
 
 	# Labels
+	for pixel_lbl in [
+		%StageLabel, %EnemyHPLabel, %PlayerHeading, %QuestionLabel,
+		%TimerLabel, %ResultTitle, %SettingsTitle, %CountdownLabel,
+		%PlayerNameLabel, %EnemyNameLabel,
+	]:
+		if is_instance_valid(pixel_lbl):
+			pixel_lbl.add_theme_font_override("font", FONT_PIXEL_BOLD)
+	if is_instance_valid(_score_label):
+		_score_label.add_theme_font_override("font", FONT_PIXEL_BOLD)
+	elif has_node("%ScoreLabel"):
+		%ScoreLabel.add_theme_font_override("font", FONT_PIXEL_BOLD)
+	if is_instance_valid(_enemy_label):
+		_enemy_label.add_theme_font_override("font", FONT_PIXEL_BOLD)
+	elif has_node("%EnemyLabel"):
+		%EnemyLabel.add_theme_font_override("font", FONT_PIXEL_BOLD)
+	%HanziLabel.add_theme_font_override("font", FONT_HANZI)
+	%PinyinLabel.add_theme_font_override("font", FONT_PIXEL_REGULAR)
+	%FeedbackLabel.add_theme_font_override("font", FONT_PIXEL_REGULAR)
+	%ResultMessage.add_theme_font_override("font", FONT_PIXEL_REGULAR)
+
 	%StageLabel.add_theme_color_override("font_color", SAGE)
-	%StageLabel.add_theme_font_size_override("font_size", 14)
+	%StageLabel.add_theme_font_size_override("font_size", 17)
 
 	if is_instance_valid(_score_label):
 		_score_label.add_theme_color_override("font_color", SAGE)
-		_score_label.add_theme_font_size_override("font_size", 13)
+		_score_label.add_theme_font_size_override("font_size", 16)
 	elif has_node("%ScoreLabel"):
 		%ScoreLabel.add_theme_color_override("font_color", SAGE)
-		%ScoreLabel.add_theme_font_size_override("font_size", 13)
+		%ScoreLabel.add_theme_font_size_override("font_size", 16)
 
 	if is_instance_valid(_enemy_label):
 		_enemy_label.add_theme_color_override("font_color", INK)
-		_enemy_label.add_theme_font_size_override("font_size", 13)
+		_enemy_label.add_theme_font_size_override("font_size", 16)
 	elif has_node("%EnemyLabel"):
 		%EnemyLabel.add_theme_color_override("font_color", INK)
-		%EnemyLabel.add_theme_font_size_override("font_size", 13)
+		%EnemyLabel.add_theme_font_size_override("font_size", 16)
 
 	%EnemyHPLabel.add_theme_color_override("font_color", INK)
-	%EnemyHPLabel.add_theme_font_size_override("font_size", 13)
+	%EnemyHPLabel.add_theme_font_size_override("font_size", 16)
 
 	%PlayerHeading.add_theme_color_override("font_color", SAGE)
-	%PlayerHeading.add_theme_font_size_override("font_size", 13)
+	%PlayerHeading.add_theme_font_size_override("font_size", 16)
 
 	%QuestionLabel.add_theme_color_override("font_color", SAGE)
-	%QuestionLabel.add_theme_font_size_override("font_size", 14)
+	%QuestionLabel.add_theme_font_size_override("font_size", 17)
 
 	%HanziLabel.add_theme_color_override("font_color", INK)
 	%HanziLabel.add_theme_font_size_override("font_size", 52)
 
 	%PinyinLabel.add_theme_color_override("font_color", INK)
-	%PinyinLabel.add_theme_font_size_override("font_size", 24)
+	%PinyinLabel.add_theme_font_size_override("font_size", 26)
 
 	%FeedbackLabel.add_theme_color_override("font_color", INK)
-	%FeedbackLabel.add_theme_font_size_override("font_size", 15)
+	%FeedbackLabel.add_theme_font_size_override("font_size", 18)
 
 	%TimerLabel.add_theme_color_override("font_color", INK)
-	%TimerLabel.add_theme_font_size_override("font_size", 14)
+	%TimerLabel.add_theme_font_size_override("font_size", 17)
 
 	%ResultIcon.add_theme_font_size_override("font_size", 44)
 	%ResultTitle.add_theme_font_size_override("font_size", 30)
 	%ResultMessage.add_theme_color_override("font_color", INK)
-	%ResultMessage.add_theme_font_size_override("font_size", 17)
+	%ResultMessage.add_theme_font_size_override("font_size", 20)
 
 	%SettingsTitle.add_theme_color_override("font_color", INK)
 	%SettingsTitle.add_theme_font_size_override("font_size", 26)
@@ -2885,11 +3101,11 @@ func _apply_theme() -> void:
 	var pill_style := _pill_label_style()
 	%PlayerNameLabel.add_theme_stylebox_override("normal", pill_style)
 	%PlayerNameLabel.add_theme_color_override("font_color", INK)
-	%PlayerNameLabel.add_theme_font_size_override("font_size", 13)
+	%PlayerNameLabel.add_theme_font_size_override("font_size", 16)
 
 	%EnemyNameLabel.add_theme_stylebox_override("normal", pill_style)
 	%EnemyNameLabel.add_theme_color_override("font_color", INK)
-	%EnemyNameLabel.add_theme_font_size_override("font_size", 13)
+	%EnemyNameLabel.add_theme_font_size_override("font_size", 16)
 
 	# HP and Timer Bars
 	%EnemyHPBar.add_theme_stylebox_override("background", _flat_card_style(Color("1C2621"), Color("1C2621"), 0, 3))
@@ -2901,7 +3117,7 @@ func _apply_theme() -> void:
 	# Settings Button (44x44 square rounded button)
 	%SettingsButton.custom_minimum_size = Vector2(44, 44)
 	%SettingsButton.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	%SettingsButton.add_theme_font_size_override("font_size", 22)
+	%SettingsButton.add_theme_font_size_override("font_size", 24)
 	%SettingsButton.add_theme_color_override("font_color", INK)
 	%SettingsButton.add_theme_color_override("font_hover_color", INK)
 	%SettingsButton.add_theme_color_override("font_pressed_color", INK)
@@ -2922,7 +3138,8 @@ func _apply_theme() -> void:
 	for answer: Button in _answer_grid.get_children():
 		answer.custom_minimum_size = Vector2(0, 60)
 		answer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		answer.add_theme_font_size_override("font_size", 17)
+		answer.add_theme_font_override("font", FONT_PIXEL_REGULAR)
+		answer.add_theme_font_size_override("font_size", 21)
 		_set_answer_button_state(answer, "normal")
 
 
@@ -3029,7 +3246,7 @@ func _pill_label_style() -> StyleBoxFlat:
 func _apply_action_button(button: Button, background: Color, foreground: Color) -> void:
 	button.custom_minimum_size = Vector2(0, 52)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.add_theme_font_size_override("font_size", 17)
+	button.add_theme_font_size_override("font_size", 20)
 	button.add_theme_color_override("font_color", foreground)
 	button.add_theme_color_override("font_hover_color", foreground)
 	button.add_theme_color_override("font_pressed_color", foreground)

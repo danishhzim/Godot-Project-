@@ -1,0 +1,13 @@
+{
+  "args_summary": "edit_script",
+  "files": [
+    {
+      "backup": "res://addons/godot_mcp/cache/undo/entry_000036/files/ui/battle_panel.gd",
+      "kind": "snapshot",
+      "path": "res://ui/battle_panel.gd"
+    }
+  ],
+  "id": "000036",
+  "timestamp": 1795764640.0,
+  "tool": "edit_script"
+}

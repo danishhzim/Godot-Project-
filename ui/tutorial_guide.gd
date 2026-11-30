@@ -14,6 +14,7 @@ const AMBER_GOLD := Color("E8B650")
 const PURPLE_ACCENT := Color("6E42C1")
 const CRIMSON := Color("B44B44")
 const MUTED_INK := Color("566C62")
+const FONT_PIXEL_BOLD: Font = preload("res://assets/fonts/font_pixel_bold.tres")
 
 var _active_key := ""
 var _persist_seen := true
@@ -120,7 +121,7 @@ func _build_ui() -> void:
 	ptr_style.content_margin_bottom = 6
 	_pointer_badge.add_theme_stylebox_override("panel", ptr_style)
 	_pointer_label = Label.new()
-	_pointer_label.add_theme_font_size_override("font_size", 15)
+	_pointer_label.add_theme_font_size_override("font_size", 18)
 	_pointer_label.add_theme_color_override("font_color", INK)
 	_pointer_badge.add_child(_pointer_label)
 	add_child(_pointer_badge)
@@ -191,7 +192,8 @@ func _build_ui() -> void:
 	_speaker_badge = Label.new()
 	_speaker_badge.text = "MASTER LAO"
 	_speaker_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_speaker_badge.add_theme_font_size_override("font_size", 12)
+	_speaker_badge.add_theme_font_override("font", FONT_PIXEL_BOLD)
+	_speaker_badge.add_theme_font_size_override("font_size", 14)
 	_speaker_badge.add_theme_color_override("font_color", JADE_DARK)
 	portrait_col.add_child(_speaker_badge)
 
@@ -207,13 +209,14 @@ func _build_ui() -> void:
 	content_col.add_child(top_bar)
 
 	_title_label = Label.new()
+	_title_label.add_theme_font_override("font", FONT_PIXEL_BOLD)
 	_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_title_label.add_theme_font_size_override("font_size", 18)
+	_title_label.add_theme_font_size_override("font_size", 21)
 	_title_label.add_theme_color_override("font_color", INK)
 	top_bar.add_child(_title_label)
 
 	_step_counter_label = Label.new()
-	_step_counter_label.add_theme_font_size_override("font_size", 13)
+	_step_counter_label.add_theme_font_size_override("font_size", 16)
 	_step_counter_label.add_theme_color_override("font_color", MUTED_INK)
 	top_bar.add_child(_step_counter_label)
 
@@ -221,7 +224,7 @@ func _build_ui() -> void:
 	_body_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_body_label.add_theme_font_size_override("font_size", 15)
+	_body_label.add_theme_font_size_override("font_size", 18)
 	_body_label.add_theme_color_override("font_color", INK)
 	content_col.add_child(_body_label)
 
@@ -254,7 +257,7 @@ func _build_ui() -> void:
 func _style_button(btn: Button, bg: Color, fg: Color, min_sz: Vector2) -> void:
 	btn.custom_minimum_size = min_sz
 	btn.focus_mode = Control.FOCUS_NONE
-	btn.add_theme_font_size_override("font_size", 15)
+	btn.add_theme_font_size_override("font_size", 18)
 	btn.add_theme_color_override("font_color", fg)
 	btn.add_theme_color_override("font_hover_color", fg)
 	btn.add_theme_color_override("font_pressed_color", fg)
@@ -388,10 +391,13 @@ func _render_current_step() -> void:
 	var ptr_text := str(step.get("pointer_text", ""))
 	var ptr_pos: Variant = step.get("pointer_pos", null)
 	var target_ctrl: Variant = step.get("target_control", null)
+	var pointer_inside_top := bool(step.get("pointer_inside_top", false))
+	var banner_pos := str(step.get("banner_pos", "bottom"))
+	_position_banner(banner_pos)
 
 	if target_ctrl is Control and is_instance_valid(target_ctrl):
 		_current_target_control = target_ctrl as Control
-		call_deferred("_scroll_and_position_pointer_to_target", _current_target_control, ptr_text)
+		call_deferred("_scroll_and_position_pointer_to_target", _current_target_control, ptr_text, pointer_inside_top)
 	elif not ptr_text.is_empty() and ptr_pos is Vector2:
 		_current_target_control = null
 		_pointer_badge.visible = true
@@ -405,7 +411,22 @@ func _render_current_step() -> void:
 			_pointer_tween.kill()
 
 
-func _scroll_and_position_pointer_to_target(target: Control, text: String) -> void:
+func _position_banner(mode: String) -> void:
+	if not is_instance_valid(_banner_card):
+		return
+	if mode == "top":
+		_banner_card.anchor_top = 0.0
+		_banner_card.anchor_bottom = 0.0
+		_banner_card.offset_top = 240.0
+		_banner_card.offset_bottom = 496.0
+	else:
+		_banner_card.anchor_top = 1.0
+		_banner_card.anchor_bottom = 1.0
+		_banner_card.offset_top = -360.0
+		_banner_card.offset_bottom = -104.0
+
+
+func _scroll_and_position_pointer_to_target(target: Control, text: String, inside_top: bool = false) -> void:
 	if not is_instance_valid(target) or not target.is_inside_tree():
 		return
 	# Scroll parent ScrollContainer if any so the target is fully visible
@@ -433,10 +454,15 @@ func _scroll_and_position_pointer_to_target(target: Control, text: String) -> vo
 	var b_size := _pointer_badge.size
 	if b_size.x <= 0.0:
 		b_size = Vector2(220, 36)
-	var px := clampf(t_rect.position.x + (t_rect.size.x - b_size.x) * 0.5, 16.0, 720.0 - b_size.x - 16.0)
-	var py := t_rect.position.y - b_size.y - 12.0
-	if py < 120.0:
-		py = t_rect.position.y + t_rect.size.y + 12.0
+	var vp_w := get_viewport_rect().size.x
+	if vp_w <= 10.0:
+		vp_w = 720.0
+	var px := clampf(t_rect.position.x + (t_rect.size.x - b_size.x) * 0.5, 16.0, vp_w - b_size.x - 16.0)
+	var py := t_rect.position.y - b_size.y - 10.0
+	if inside_top:
+		py = t_rect.position.y + 18.0
+	elif py < 120.0:
+		py = t_rect.position.y + t_rect.size.y + 10.0
 	var final_pos := Vector2(px, py)
 	_pointer_badge.position = final_pos
 	_start_pointer_bounce(final_pos)

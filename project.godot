@@ -13,7 +13,11 @@ config_version=5
 config/name="FYP project"
 run/main_scene="res://ui/ui_manager.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
-config/icon="res://icon.svg"
+boot_splash/bg_color=Color(0.964706, 0.956863, 0.921569, 1)
+boot_splash/show_image=false
+boot_splash/stretch_mode=0
+boot_splash/use_filter=false
+config/icon="res://assets/icons/app_icon_512.png"
 
 [audio]
 
@@ -26,6 +30,7 @@ Curriculum="*res://curriculum.gd"
 Firebase="*uid://cvb26atjckwlq"
 DatabaseManager="*res://database_manager.gd"
 AudioManager="*res://audio_manager.gd"
+MCPRuntime="*uid://xgxxnsv33wdr"
 
 [display]
 
@@ -37,7 +42,11 @@ window/handheld/orientation=1
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/godot-firebase/plugin.cfg")
+enabled=PackedStringArray("res://addons/godot-firebase/plugin.cfg", "res://addons/godot_mcp/plugin.cfg")
+
+[gui]
+
+theme/custom="res://assets/fonts/game_theme.tres"
 
 [physics]
 

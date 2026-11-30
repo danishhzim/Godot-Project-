@@ -1,0 +1,13 @@
+[gd_resource type="FontVariation" load_steps=5 format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/PixelifySans-Bold.ttf" id="1_base"]
+[ext_resource type="FontFile" path="res://assets/fonts/NotoSans-SemiBold.ttf" id="2_fb1"]
+[ext_resource type="FontFile" path="res://assets/fonts/ZCOOLXiaoWei-Regular.ttf" id="3_fb2"]
+[ext_resource type="FontFile" path="res://assets/fonts/NotoSansSC-Medium.ttf" id="4_fb3"]
+
+[resource]
+base_font = ExtResource("1_base")
+fallbacks = Array[Font]([ExtResource("2_fb1"), ExtResource("3_fb2"), ExtResource("4_fb3")])
+variation_embolden = 0.12
+spacing_glyph = 1
+spacing_space = 2

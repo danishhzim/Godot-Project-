@@ -7,6 +7,8 @@ signal return_requested
 const PLAYER_SCENE: PackedScene = preload("res://ui/campfire_player.tscn")
 const DOOR_SCENE: PackedScene = preload("res://ui/campfire_door.tscn")
 const TUTORIAL_GUIDE_SCRIPT := preload("res://ui/tutorial_guide.gd")
+const FONT_PIXEL_BOLD: Font = preload("res://assets/fonts/font_pixel_bold.tres")
+const FONT_HANZI: Font = preload("res://assets/fonts/font_hanzi.tres")
 const CAMPFIRE_CENTER := Vector2(360.0, 680.0)
 const CAMPFIRE_INTERACT_RADIUS := 215.0
 const PLAYER_SPAWN_POS := Vector2(360.0, 545.0)
@@ -131,13 +133,13 @@ func _build_campfire_vocab_bubble() -> void:
 	_word_counter_label = Label.new()
 	_word_counter_label.text = "🔥 Campfire Scroll · 1 / 8"
 	_word_counter_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_word_counter_label.add_theme_font_size_override("font_size", 15)
+	_word_counter_label.add_theme_font_size_override("font_size", 18)
 	_word_counter_label.add_theme_color_override("font_color", AMBER_GOLD)
 	top_row.add_child(_word_counter_label)
 
 	_word_status_badge = Label.new()
 	_word_status_badge.text = "Tap word to hear 🔊"
-	_word_status_badge.add_theme_font_size_override("font_size", 14)
+	_word_status_badge.add_theme_font_size_override("font_size", 16)
 	_word_status_badge.add_theme_color_override("font_color", Color("7BE495"))
 	top_row.add_child(_word_status_badge)
 
@@ -172,6 +174,7 @@ func _build_campfire_vocab_bubble() -> void:
 
 	_hanzi_label = Label.new()
 	_hanzi_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hanzi_label.add_theme_font_override("font", FONT_HANZI)
 	_hanzi_label.add_theme_font_size_override("font_size", 40)
 	_hanzi_label.add_theme_color_override("font_color", Color("1F342B"))
 	_hanzi_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -179,14 +182,14 @@ func _build_campfire_vocab_bubble() -> void:
 
 	_pinyin_label = Label.new()
 	_pinyin_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_pinyin_label.add_theme_font_size_override("font_size", 20)
+	_pinyin_label.add_theme_font_size_override("font_size", 22)
 	_pinyin_label.add_theme_color_override("font_color", Color("1E7453"))
 	_pinyin_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	word_inner.add_child(_pinyin_label)
 
 	_english_label = Label.new()
 	_english_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_english_label.add_theme_font_size_override("font_size", 16)
+	_english_label.add_theme_font_size_override("font_size", 19)
 	_english_label.add_theme_color_override("font_color", Color("2B3A33"))
 	_english_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	word_inner.add_child(_english_label)
@@ -255,15 +258,30 @@ func _build_campfire_vocab_bubble() -> void:
 		move_child(%ConfirmOverlay, get_child_count() - 1)
 
 
+func _get_top_safe_margin() -> float:
+	var safe := DisplayServer.get_display_safe_area()
+	var win_sz := DisplayServer.window_get_size()
+	var vp_h := get_viewport_rect().size.y
+	if vp_h <= 10.0:
+		vp_h = 1280.0
+	var safe_top_vp := 0.0
+	if win_sz.y > 0 and safe.position.y > 0:
+		safe_top_vp = float(safe.position.y) * (vp_h / float(win_sz.y))
+	if OS.has_feature("mobile") or safe_top_vp > 0.0:
+		return maxf(88.0, safe_top_vp + 26.0)
+	return 18.0
+
+
 func _apply_battlefield_ui_theme() -> void:
+	var top_safe := _get_top_safe_margin()
 	if has_node("Background"):
 		($Background as ColorRect).color = Color("0D1512")
 	if has_node("Header"):
 		var header := $Header as PanelContainer
 		header.offset_left = 24.0
-		header.offset_top = 16.0
+		header.offset_top = top_safe
 		header.offset_right = 696.0
-		header.offset_bottom = 126.0
+		header.offset_bottom = top_safe + 116.0
 		var header_style := StyleBoxFlat.new()
 		header_style.bg_color = Color("14221C", 0.92)
 		header_style.border_color = AMBER_GOLD
@@ -277,13 +295,17 @@ func _apply_battlefield_ui_theme() -> void:
 		header_style.content_margin_top = 8
 		header_style.content_margin_bottom = 8
 		header.add_theme_stylebox_override("panel", header_style)
+	%Title.add_theme_font_override("font", FONT_PIXEL_BOLD)
 	%Title.add_theme_color_override("font_color", AMBER_GOLD)
-	%Title.add_theme_font_size_override("font_size", 18)
+	%Title.add_theme_font_size_override("font_size", 21)
 	%Instructions.visible = false
 	%ProgressLabel.add_theme_color_override("font_color", Color("D6E4DC"))
-	%ProgressLabel.add_theme_font_size_override("font_size", 13)
-	%DoorHint.offset_top = 136.0
-	%DoorHint.offset_bottom = 168.0
+	%ProgressLabel.add_theme_font_size_override("font_size", 16)
+	%DoorHint.offset_top = top_safe + 124.0
+	%DoorHint.offset_bottom = top_safe + 158.0
+	if is_instance_valid(_ask_lao_btn):
+		_ask_lao_btn.position = Vector2(520.0, top_safe + 164.0)
+		_ask_lao_btn.size = Vector2(176.0, 44.0)
 	%DoorHint.add_theme_color_override("font_color", WHITE)
 	%DoorHint.add_theme_color_override("font_outline_color", Color("101A16"))
 	%DoorHint.add_theme_constant_override("outline_size", 6)
@@ -361,6 +383,12 @@ func _process(_delta: float) -> void:
 func _update_bubble_visibility(show_bubble: bool) -> void:
 	if not is_instance_valid(_vocab_bubble) or not is_instance_valid(_approach_fire_btn):
 		return
+	if %ConfirmOverlay.visible:
+		_vocab_bubble.visible = false
+		_approach_fire_btn.visible = false
+		if is_instance_valid(_fight_ready_btn):
+			_fight_ready_btn.visible = false
+		return
 	if _auto_walking_to_gate:
 		_vocab_bubble.visible = false
 		_approach_fire_btn.visible = false
@@ -388,7 +416,7 @@ func start_learning(stage_level: int = 1, stage_vocabulary: Array[Dictionary] = 
 	if %World.has_method("set_theme_for_stage"):
 		theme_info = %World.call("set_theme_for_stage", _stage_level)
 	if has_node("Background"):
-		($Background as ColorRect).color = PARCHMENT
+		($Background as ColorRect).color = Color("0D1512")
 	if not _load_words(stage_vocabulary):
 		return
 	%World.queue_redraw()
@@ -562,12 +590,20 @@ func _check_prompt_ready_after_reading() -> void:
 
 
 func _show_ready_confirm_overlay() -> void:
+	# Hide the campfire scroll & floating buttons so they never overlap the Ready to Fight modal
+	if is_instance_valid(_vocab_bubble):
+		_vocab_bubble.visible = false
+	if is_instance_valid(_approach_fire_btn):
+		_approach_fire_btn.visible = false
+	if is_instance_valid(_fight_ready_btn):
+		_fight_ready_btn.visible = false
 	var is_boss := Curriculum.is_boss_stage(_stage_level)
 	var confirm_title := get_node_or_null("ConfirmOverlay/ConfirmCenter/ConfirmCard/ConfirmContent/ConfirmTitle") as Label
 	if is_instance_valid(confirm_title):
 		confirm_title.text = "Ready to fight the Boss?" if is_boss else "Ready to fight?"
 	%ReadyButton.text = "Yes, Fight!" if is_boss else "Ready to fight"
 	%NotYetButton.text = "Not yet"
+	%ConfirmOverlay.z_index = 40
 	%ConfirmOverlay.visible = true
 
 

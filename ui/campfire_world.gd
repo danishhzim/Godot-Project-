@@ -166,9 +166,19 @@ func _load_cached_texture(cache: Dictionary, key: int, path: String) -> Texture2
 func _draw() -> void:
 	var pal: Dictionary = THEME_PALETTES.get(current_theme_id, THEME_PALETTES[1])
 	var custom_tex := _load_cached_texture(_custom_textures, current_theme_id, THEME_TEXTURES.get(current_theme_id, ""))
+	var vp_size := get_viewport_rect().size
+	if vp_size.x <= 10.0 or vp_size.y <= 10.0:
+		vp_size = Vector2(720.0, 1280.0)
 
 	if custom_tex != null:
-		draw_texture_rect(custom_tex, Rect2(0, 0, 720, 1280), false)
+		draw_texture_rect(custom_tex, Rect2(0, 0, vp_size.x, 1280.0), false)
+		# Seamlessly extend the bottom terrain strip on tall phone screens (20:9 / expand aspect)
+		if vp_size.y > 1280.0:
+			var tex_sz := custom_tex.get_size()
+			var strip_h := minf(48.0, tex_sz.y * 0.15)
+			var src_rect := Rect2(0.0, tex_sz.y - strip_h, tex_sz.x, strip_h)
+			var dst_rect := Rect2(0.0, 1280.0, vp_size.x, vp_size.y - 1280.0)
+			draw_texture_rect_region(custom_tex, dst_rect, src_rect)
 		_draw_animated_campfire(Vector2(360, 668), pal, true)
 	else:
 		_draw_battlefield_matched_room(pal)

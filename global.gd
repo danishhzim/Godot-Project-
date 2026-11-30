@@ -23,6 +23,8 @@ var equipped_powerups: Array[String] = []
 var boss_clear_times: Dictionary = {}
 var raid_boss_clears: int = 0
 var raid_boss_best_score: int = 0
+var raid_boss_best_time: float = 0.0
+var raid_boss_stats: Dictionary = {}
 var best_combo_streak: int = 0
 var total_correct_answers: int = 0
 var total_answered_questions: int = 0
@@ -95,6 +97,8 @@ func _reset_progress_memory() -> void:
 	boss_clear_times.clear()
 	raid_boss_clears = 0
 	raid_boss_best_score = 0
+	raid_boss_best_time = 0.0
+	raid_boss_stats.clear()
 	best_combo_streak = 0
 	total_correct_answers = 0
 	total_answered_questions = 0
@@ -222,6 +226,82 @@ func record_boss_clear_time(stage: int, elapsed_seconds: float) -> void:
 	progress_changed.emit()
 
 
+## Celestial Raid ranking rule: highest points wins; on equal points the faster clear wins.
+func record_raid_clear(score: int, elapsed_seconds: float) -> void:
+	raid_boss_clears += 1
+	var clear_time := maxf(elapsed_seconds, 0.0)
+	var is_better := score > raid_boss_best_score
+	if score == raid_boss_best_score and clear_time > 0.0 and (raid_boss_best_time <= 0.0 or clear_time < raid_boss_best_time):
+		is_better = true
+	if is_better:
+		raid_boss_best_score = score
+		raid_boss_best_time = clear_time
+	_save_progress()
+	progress_changed.emit()
+
+
+func record_raid_score_attempt(score: int) -> bool:
+	if score <= 0:
+		return false
+	if score > raid_boss_best_score:
+		raid_boss_best_score = score
+		_save_progress()
+		progress_changed.emit()
+		return true
+	return false
+
+
+func get_raid_boss_stats(boss_id: String) -> Dictionary:
+	var raw: Variant = raid_boss_stats.get(boss_id, {})
+	var d: Dictionary = raw if raw is Dictionary else {}
+	var highest_pts := int(d.get("highest_pts", 0))
+	var times_beaten := int(d.get("times_beaten", 0))
+	var best_time := float(d.get("best_time", 0.0))
+	if boss_id == "celestial_sovereign":
+		highest_pts = maxi(highest_pts, raid_boss_best_score)
+		times_beaten = maxi(times_beaten, raid_boss_clears)
+		if raid_boss_best_time > 0.0 and (best_time <= 0.0 or raid_boss_best_time < best_time):
+			best_time = raid_boss_best_time
+	return {
+		"highest_pts": highest_pts,
+		"times_beaten": times_beaten,
+		"powerups_used": int(d.get("powerups_used", 0)),
+		"correct_answers": int(d.get("correct_answers", 0)),
+		"total_answers": int(d.get("total_answers", 0)),
+		"best_time": best_time,
+	}
+
+
+func record_raid_boss_battle(
+	boss_id: String,
+	won: bool,
+	score: int,
+	elapsed_seconds: float,
+	powerups_used_count: int,
+	correct_cnt: int,
+	answered_cnt: int
+) -> void:
+	var cur := get_raid_boss_stats(boss_id)
+	var new_highest := maxi(int(cur["highest_pts"]), maxi(0, score))
+	var new_beaten := int(cur["times_beaten"]) + (1 if won else 0)
+	var new_powerups := int(cur["powerups_used"]) + maxi(0, powerups_used_count)
+	var new_correct := int(cur["correct_answers"]) + maxi(0, correct_cnt)
+	var new_total := int(cur["total_answers"]) + maxi(0, answered_cnt)
+	var new_best_time := float(cur["best_time"])
+	if won and elapsed_seconds > 0.0 and (new_best_time <= 0.0 or elapsed_seconds < new_best_time):
+		new_best_time = elapsed_seconds
+	raid_boss_stats[boss_id] = {
+		"highest_pts": new_highest,
+		"times_beaten": new_beaten,
+		"powerups_used": new_powerups,
+		"correct_answers": new_correct,
+		"total_answers": new_total,
+		"best_time": new_best_time,
+	}
+	_save_progress()
+	progress_changed.emit()
+
+
 func record_combat_answers(correct_in_battle: int, answered_in_battle: int, battle_max_streak: int) -> void:
 	var changed := false
 	if battle_max_streak > best_combo_streak:
@@ -294,6 +374,29 @@ func record_weak_vocabulary(unique_id: String) -> void:
 
 func is_weak_vocabulary(unique_id: String) -> bool:
 	return int(weak_vocabulary_ids.get(unique_id.strip_edges(), 0)) > 0
+
+
+func dismiss_weak_vocabulary(unique_id: String) -> bool:
+	var cleaned := unique_id.strip_edges()
+	if cleaned.is_empty() or not weak_vocabulary_ids.has(cleaned):
+		return false
+	weak_vocabulary_ids.erase(cleaned)
+	if weak_vocabulary_ids.is_empty():
+		has_unseen_weak_words = false
+	_save_progress()
+	progress_changed.emit()
+	return true
+
+
+func dismiss_all_weak_vocabulary() -> int:
+	var cleared := weak_vocabulary_ids.size()
+	if cleared <= 0:
+		return 0
+	weak_vocabulary_ids.clear()
+	has_unseen_weak_words = false
+	_save_progress()
+	progress_changed.emit()
+	return cleared
 
 
 func mark_weak_words_seen() -> void:
@@ -370,6 +473,16 @@ func merge_cloud_progress(cloud_data: Dictionary) -> void:
 			var local_time := float(boss_clear_times.get(key, 0.0))
 			if cloud_time > 0.0 and (local_time <= 0.0 or cloud_time < local_time):
 				boss_clear_times[key] = cloud_time
+
+	var cloud_raid_score := int(cloud_data.get("raid_boss_best_score", 0))
+	var cloud_raid_time := float(cloud_data.get("raid_boss_best_time", 0.0))
+	raid_boss_clears = maxi(raid_boss_clears, int(cloud_data.get("raid_boss_clears", 0)))
+	var cloud_raid_is_better := cloud_raid_score > raid_boss_best_score
+	if cloud_raid_score > 0 and cloud_raid_score == raid_boss_best_score and cloud_raid_time > 0.0 and (raid_boss_best_time <= 0.0 or cloud_raid_time < raid_boss_best_time):
+		cloud_raid_is_better = true
+	if cloud_raid_is_better:
+		raid_boss_best_score = cloud_raid_score
+		raid_boss_best_time = cloud_raid_time
 
 	best_combo_streak = maxi(best_combo_streak, int(cloud_data.get("best_combo_streak", 0)))
 	total_correct_answers = maxi(total_correct_answers, int(cloud_data.get("total_correct_answers", 0)))
@@ -462,6 +575,10 @@ func _load_progress() -> void:
 		boss_clear_times = saved_boss_times
 	raid_boss_clears = int(config.get_value("campaign", "raid_boss_clears", 0))
 	raid_boss_best_score = int(config.get_value("campaign", "raid_boss_best_score", 0))
+	raid_boss_best_time = float(config.get_value("campaign", "raid_boss_best_time", 0.0))
+	var saved_raid_stats: Variant = config.get_value("campaign", "raid_boss_stats", {})
+	if saved_raid_stats is Dictionary:
+		raid_boss_stats = saved_raid_stats.duplicate(true)
 	best_combo_streak = int(config.get_value("combat", "best_combo_streak", 0))
 	total_correct_answers = int(config.get_value("combat", "total_correct_answers", 0))
 	total_answered_questions = int(config.get_value("combat", "total_answered_questions", 0))
@@ -511,6 +628,8 @@ func _save_progress() -> void:
 	config.set_value("campaign", "boss_clear_times", boss_clear_times)
 	config.set_value("campaign", "raid_boss_clears", raid_boss_clears)
 	config.set_value("campaign", "raid_boss_best_score", raid_boss_best_score)
+	config.set_value("campaign", "raid_boss_best_time", raid_boss_best_time)
+	config.set_value("campaign", "raid_boss_stats", raid_boss_stats)
 	config.set_value("combat", "best_combo_streak", best_combo_streak)
 	config.set_value("combat", "total_correct_answers", total_correct_answers)
 	config.set_value("combat", "total_answered_questions", total_answered_questions)

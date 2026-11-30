@@ -1,0 +1,13 @@
+{
+  "args_summary": "edit_script",
+  "files": [
+    {
+      "backup": "res://addons/godot_mcp/cache/undo/entry_000008/files/ui/ui_manager.gd",
+      "kind": "snapshot",
+      "path": "res://ui/ui_manager.gd"
+    }
+  ],
+  "id": "000008",
+  "timestamp": 1795617902.0,
+  "tool": "edit_script"
+}

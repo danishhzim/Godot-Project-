@@ -1,0 +1,14 @@
+[gd_resource type="Theme" load_steps=3 format=3]
+
+[ext_resource type="Font" path="res://assets/fonts/font_pixel_regular.tres" id="1_regular"]
+[ext_resource type="Font" path="res://assets/fonts/font_pixel_bold.tres" id="2_bold"]
+
+[resource]
+default_font = ExtResource("1_regular")
+default_font_size = 19
+Button/fonts/font = ExtResource("2_bold")
+LineEdit/fonts/font = ExtResource("1_regular")
+OptionButton/fonts/font = ExtResource("2_bold")
+RichTextLabel/fonts/bold_font = ExtResource("2_bold")
+RichTextLabel/fonts/normal_font = ExtResource("1_regular")
+TabBar/fonts/font = ExtResource("2_bold")

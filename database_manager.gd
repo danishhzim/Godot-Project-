@@ -30,6 +30,8 @@ var _last_firestore_error_status := ""
 var _last_firestore_error_message := ""
 var last_auth_error := ""
 var last_leaderboard_error := ""
+var _last_token_refresh_unix: float = 0.0
+var _token_refresh_in_flight := false
 
 func _ready() -> void:
 	_save_timer = Timer.new()
@@ -46,6 +48,8 @@ func _ready() -> void:
 
 	if not Firebase.Auth.login_succeeded.is_connected(_on_login_succeeded):
 		Firebase.Auth.login_succeeded.connect(_on_login_succeeded)
+	if not Firebase.Auth.token_refresh_succeeded.is_connected(_on_token_refresh_succeeded):
+		Firebase.Auth.token_refresh_succeeded.connect(_on_token_refresh_succeeded)
 	if not Firebase.Auth.login_failed.is_connected(_on_login_failed):
 		Firebase.Auth.login_failed.connect(_on_login_failed)
 	if not Global.progress_changed.is_connected(_on_progress_changed):
@@ -97,7 +101,61 @@ func sign_up(email: String, password: String, username: String) -> Dictionary:
 	player_username = _profile_name
 	last_auth_error = ""
 	_clear_cached_firebase_session()
-	return await Firebase.Auth.signup_with_email_and_password(email, password)
+	var result: Dictionary = await Firebase.Auth.signup_with_email_and_password(email, password)
+	if not result.is_empty():
+		call_deferred("send_verification_email")
+	return result
+
+
+func send_verification_email() -> Dictionary:
+	var api_key := str(Firebase.Auth._config.get("apiKey", "")).strip_edges()
+	var id_token := str(Firebase.Auth.auth.get("idtoken", Firebase.Auth.auth.get("idToken", ""))).strip_edges()
+	if api_key.is_empty() or id_token.is_empty():
+		return {"ok": false, "message": "No active Firebase session for email verification."}
+	return await _send_firebase_oob_request(api_key, {
+		"requestType": "VERIFY_EMAIL",
+		"idToken": id_token,
+	})
+
+
+func send_password_reset_email(email: String) -> Dictionary:
+	var clean_email := email.strip_edges().to_lower()
+	var api_key := str(Firebase.Auth._config.get("apiKey", "")).strip_edges()
+	if clean_email.is_empty() or api_key.is_empty():
+		return {"ok": false, "message": "Enter your Gmail address first."}
+	return await _send_firebase_oob_request(api_key, {
+		"requestType": "PASSWORD_RESET",
+		"email": clean_email,
+	})
+
+
+func _send_firebase_oob_request(api_key: String, payload: Dictionary) -> Dictionary:
+	var http := HTTPRequest.new()
+	add_child(http)
+	var url := "https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=%s" % api_key
+	var headers := PackedStringArray(["Content-Type: application/json"])
+	var err := http.request(url, headers, HTTPClient.METHOD_POST, JSON.stringify(payload))
+	if err != OK:
+		http.queue_free()
+		return {"ok": false, "message": "Could not connect to Firebase email service."}
+	var completed: Array = await http.request_completed
+	http.queue_free()
+	var response_code := int(completed[1])
+	var body_bytes: PackedByteArray = completed[3]
+	var parsed: Variant = JSON.parse_string(body_bytes.get_string_from_utf8())
+	if response_code == 200:
+		return {"ok": true, "message": "Email sent successfully."}
+	var raw_err := ""
+	if parsed is Dictionary and (parsed as Dictionary).has("error"):
+		var err_dict := (parsed as Dictionary)["error"] as Dictionary
+		raw_err = str(err_dict.get("message", ""))
+	if raw_err.begins_with("EMAIL_NOT_FOUND"):
+		return {"ok": false, "message": "No account found with that email address."}
+	elif raw_err.begins_with("INVALID_EMAIL"):
+		return {"ok": false, "message": "Please enter a valid email address."}
+	elif raw_err.begins_with("TOO_MANY_ATTEMPTS"):
+		return {"ok": false, "message": "Too many requests. Please wait a moment and try again."}
+	return {"ok": false, "message": "Could not send email. Check your internet connection."}
 
 
 func sign_in(email: String, password: String) -> Dictionary:
@@ -298,6 +356,7 @@ func _on_login_succeeded(auth_info: Dictionary) -> void:
 		push_warning("Firebase login succeeded but did not provide a user ID.")
 		return
 	var had_pending_dirty := _cloud_sync_dirty or bool(_load_saved_session().get("pending_cloud_sync", false))
+	_last_token_refresh_unix = Time.get_unix_time_from_system()
 	_auth_generation += 1
 	var current_generation := _auth_generation
 	_stop_cloud_sync()
@@ -541,8 +600,53 @@ func _make_public_leaderboard_entry() -> Dictionary:
 		"total_score": total_score,
 		"highest_cleared_stage": Global.highest_cleared_stage,
 		"fastest_boss_clear_seconds": fastest_boss,
+		"raid_clears": Global.raid_boss_clears,
+		"raid_best_score": Global.raid_boss_best_score,
+		"raid_best_time_seconds": Global.raid_boss_best_time,
 		"updated_at": Time.get_datetime_string_from_system(true)
 	}
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED:
+		if _is_authenticated and not _token_refresh_in_flight:
+			var now := Time.get_unix_time_from_system()
+			if _last_token_refresh_unix <= 0.0 or (now - _last_token_refresh_unix) >= 2700.0:
+				call_deferred("_try_refresh_auth_token")
+
+
+func _on_token_refresh_succeeded(auth_data: Dictionary) -> void:
+	_last_token_refresh_unix = Time.get_unix_time_from_system()
+	if not auth_data.is_empty():
+		Firebase.Firestore.auth = auth_data
+		_is_authenticated = true
+
+
+func _try_refresh_auth_token() -> bool:
+	if _token_refresh_in_flight:
+		var wait_steps := 0
+		while _token_refresh_in_flight and wait_steps < 45:
+			await get_tree().create_timer(0.1).timeout
+			wait_steps += 1
+		return _last_token_refresh_unix > 0.0
+	_token_refresh_in_flight = true
+	var prev_refresh := _last_token_refresh_unix
+	var started := false
+	if not Firebase.Auth.is_busy:
+		if Firebase.Auth.auth is Dictionary and (Firebase.Auth.auth.has("refreshtoken") or Firebase.Auth.auth.has("refresh_token")):
+			Firebase.Auth.manual_token_refresh(Firebase.Auth.auth)
+			started = true
+		elif FileAccess.file_exists("user://user.auth"):
+			started = Firebase.Auth.check_auth_file()
+	if not started:
+		_token_refresh_in_flight = false
+		return false
+	var steps := 0
+	while steps < 45 and _last_token_refresh_unix == prev_refresh:
+		await get_tree().create_timer(0.1).timeout
+		steps += 1
+	_token_refresh_in_flight = false
+	return _last_token_refresh_unix > prev_refresh
 
 
 func load_public_leaderboard() -> Array[Dictionary]:
@@ -554,6 +658,14 @@ func load_public_leaderboard() -> Array[Dictionary]:
 	_clear_last_firestore_error()
 	if Firebase.Firestore.auth != null and not Firebase.Firestore.auth.is_empty():
 		raw_documents = await Firebase.Firestore.list("leaderboard_public", 100)
+		if raw_documents.is_empty() and (_last_firestore_error_status == "UNAUTHENTICATED" or _last_firestore_error_status == "401"):
+			var refreshed := await _try_refresh_auth_token()
+			_clear_last_firestore_error()
+			if refreshed and Firebase.Firestore.auth != null and not Firebase.Firestore.auth.is_empty():
+				raw_documents = await Firebase.Firestore.list("leaderboard_public", 100)
+			if raw_documents.is_empty() and (_last_firestore_error_status == "UNAUTHENTICATED" or _last_firestore_error_status == "401" or not refreshed):
+				_clear_last_firestore_error()
+				raw_documents = await _fetch_public_leaderboard_unauthenticated()
 	else:
 		raw_documents = await _fetch_public_leaderboard_unauthenticated()
 
@@ -679,6 +791,9 @@ func _make_cloud_save() -> Dictionary:
 		"unlocked_powerups": Global.unlocked_powerups.duplicate(),
 		"equipped_powerups": Global.equipped_powerups.duplicate(),
 		"boss_clear_times": _string_key_dictionary(Global.boss_clear_times),
+		"raid_boss_clears": Global.raid_boss_clears,
+		"raid_boss_best_score": Global.raid_boss_best_score,
+		"raid_boss_best_time": Global.raid_boss_best_time,
 		"best_combo_streak": Global.best_combo_streak,
 		"total_correct_answers": Global.total_correct_answers,
 		"total_answered_questions": Global.total_answered_questions,

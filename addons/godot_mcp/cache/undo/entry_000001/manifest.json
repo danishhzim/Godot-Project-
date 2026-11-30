@@ -1,0 +1,12 @@
+{
+  "args_summary": "write_file(path=res://ui/pixel_style.gd)",
+  "files": [
+    {
+      "kind": "created",
+      "path": "res://ui/pixel_style.gd"
+    }
+  ],
+  "id": "000001",
+  "timestamp": 1795617803.0,
+  "tool": "write_file"
+}

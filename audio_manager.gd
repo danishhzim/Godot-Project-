@@ -44,6 +44,7 @@ const SFX_PATHS := {
 	"spear_pierce": "res://assets/audio/sfx/sfx_spear_pierce.wav",
 	"curse_slash": "res://assets/audio/sfx/sfx_curse_slash.wav",
 	"fire_slash": "res://assets/audio/sfx/sfx_fire_slash.wav",
+	"cloud_whoosh": "res://assets/audio/sfx/sfx_cloud_whoosh.wav",
 }
 
 const DEFAULT_BGM_DB := -9.0
