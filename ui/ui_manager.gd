@@ -59,6 +59,9 @@ const CODEX_CHUNK_SIZE := 10
 const NORMAL_NODE_SIZE := Vector2(96, 96)
 const BOSS_NODE_SIZE := Vector2(136, 136)
 const UAT_FEEDBACK_URL := "https://mandarin-conquest.vercel.app/#feedback"
+const APP_VERSION_CODE := 13
+const APP_VERSION_NAME := "1.0"
+const VERSION_CHECK_URL := "https://mandarin-conquest.vercel.app/version.json"
 
 const WHITE := Color("FFFFFF")
 const CHARCOAL := Color("1A241F")
@@ -250,6 +253,8 @@ var _raid_modal_overlay: Control = null
 var _raid_modal_scroll: ScrollContainer = null
 var _raid_modal_list: VBoxContainer = null
 var _uat_feedback_overlay: Control = null
+var _update_check_done := false
+var _update_modal_overlay: Control = null
 var _last_active_nav_tab: int = -1
 var _nav_scale_tweens: Dictionary = {}
 var _nav_dot_tweens: Dictionary = {}
@@ -874,7 +879,7 @@ func _create_settings_controls() -> void:
 	_apply_pixel_button_theme(uat_btn, JADE, JADE_BORDER, JADE_SHADOW, 16, WHITE, Vector2(0, 48))
 	_add_settings_row("UAT Feedback (FYP)", uat_btn)
 	var credits := Label.new()
-	credits.text = "Mandarin Conquest · Academic Project\nStudent, supervisor, faculty and university credits"
+	credits.text = "Mandarin Conquest v%s · Final Year Project\nUniversiti Teknologi MARA (UiTM) Mandarin Syllabus" % APP_VERSION_NAME
 	credits.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	credits.add_theme_color_override("font_color", CHARCOAL)
 	_add_settings_row("Credits", credits)
@@ -2971,6 +2976,8 @@ func show_flow(screen: FlowScreen) -> void:
 		_codex_dirty = true
 		_refresh_header()
 		show_app_tab(AppTab.PLAY, true)
+		if not _update_check_done:
+			call_deferred("_check_for_app_update")
 	else:
 		_current_app_tab = -1
 
@@ -3347,6 +3354,119 @@ func _open_uat_feedback_modal() -> void:
 		col.add_child(later_btn)
 
 	_uat_feedback_overlay.visible = true
+
+
+func _check_for_app_update() -> void:
+	if _update_check_done or not is_inside_tree():
+		return
+	_update_check_done = true
+	var http := HTTPRequest.new()
+	http.timeout = 5.0
+	add_child(http)
+	var err := http.request(VERSION_CHECK_URL, PackedStringArray(), HTTPClient.METHOD_GET)
+	if err != OK:
+		http.queue_free()
+		return
+	var response: Array = await http.request_completed
+	if is_instance_valid(http):
+		http.queue_free()
+	var result_code := int(response[0])
+	var http_code := int(response[1])
+	if result_code != HTTPRequest.RESULT_SUCCESS or http_code != 200:
+		return
+	var body_text := (response[3] as PackedByteArray).get_string_from_utf8()
+	var parsed: Variant = JSON.parse_string(body_text)
+	if not (parsed is Dictionary):
+		return
+	var data: Dictionary = parsed as Dictionary
+	var remote_code := int(data.get("version_code", 0))
+	if remote_code <= APP_VERSION_CODE:
+		return
+	var remote_name := str(data.get("version_name", "New Version")).strip_edges()
+	var dl_url := str(data.get("download_url", "https://mandarin-conquest.vercel.app/#download")).strip_edges()
+	var notes := str(data.get("notes", "A newer version of Mandarin Conquest is ready to download!")).strip_edges()
+	if _app_shell.visible and not _battle_panel.visible and not _campfire_panel.visible:
+		_show_app_update_modal(remote_name, notes, dl_url)
+
+
+func _show_app_update_modal(remote_name: String, notes: String, dl_url: String) -> void:
+	if is_instance_valid(_update_modal_overlay):
+		_update_modal_overlay.queue_free()
+	_update_modal_overlay = Control.new()
+	_update_modal_overlay.name = "AppUpdateOverlay"
+	_update_modal_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_update_modal_overlay.z_index = 55
+	%AppShell.add_child(_update_modal_overlay)
+
+	var dimmer := ColorRect.new()
+	dimmer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dimmer.color = Color(0.05, 0.09, 0.07, 0.78)
+	dimmer.mouse_filter = Control.MOUSE_FILTER_STOP
+	_update_modal_overlay.add_child(dimmer)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_update_modal_overlay.add_child(center)
+
+	var card := PanelContainer.new()
+	card.custom_minimum_size = Vector2(600, 0)
+	card.mouse_filter = Control.MOUSE_FILTER_STOP
+	card.add_theme_stylebox_override("panel", _pixel_card_style(PARCHMENT_CARD, AMBER_GOLD, JADE_SHADOW))
+	center.add_child(card)
+
+	var inner := MarginContainer.new()
+	inner.add_theme_constant_override("margin_left", 24)
+	inner.add_theme_constant_override("margin_right", 24)
+	inner.add_theme_constant_override("margin_top", 22)
+	inner.add_theme_constant_override("margin_bottom", 22)
+	card.add_child(inner)
+
+	var col := VBoxContainer.new()
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_theme_constant_override("separation", 14)
+	inner.add_child(col)
+
+	var title_lbl := Label.new()
+	title_lbl.text = "✨ Update Available (v%s)" % remote_name
+	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_lbl.add_theme_font_override("font", FONT_PIXEL_BOLD)
+	title_lbl.add_theme_font_size_override("font_size", 24)
+	title_lbl.add_theme_color_override("font_color", JADE_DARK)
+	col.add_child(title_lbl)
+
+	var body_lbl := Label.new()
+	body_lbl.text = "A new version of Mandarin Conquest is available!\n\n%s\n\nYour progress and account data will be safely kept when updating." % notes
+	body_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	body_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body_lbl.add_theme_font_size_override("font_size", 16)
+	body_lbl.add_theme_color_override("font_color", CHARCOAL)
+	col.add_child(body_lbl)
+
+	var dl_btn := Button.new()
+	dl_btn.text = "⬇ Download v%s Update" % remote_name
+	dl_btn.focus_mode = Control.FOCUS_NONE
+	dl_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_apply_pixel_button_theme(dl_btn, AMBER_GOLD, AMBER_SHADOW, JADE_SHADOW, 18, CHARCOAL, Vector2(0, 54))
+	dl_btn.pressed.connect(func() -> void:
+		AudioManager.play_ui_click()
+		if is_instance_valid(_update_modal_overlay):
+			_update_modal_overlay.visible = false
+		OS.shell_open(dl_url)
+	)
+	col.add_child(dl_btn)
+
+	var later_btn := Button.new()
+	later_btn.text = "Later"
+	later_btn.focus_mode = Control.FOCUS_NONE
+	later_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_apply_pixel_button_theme(later_btn, BAMBOO, BAMBOO_SHADOW, JADE_SHADOW, 15, MUTED, Vector2(0, 44))
+	later_btn.pressed.connect(func() -> void:
+		AudioManager.play_ui_click()
+		if is_instance_valid(_update_modal_overlay):
+			_update_modal_overlay.visible = false
+	)
+	col.add_child(later_btn)
 
 
 func _get_story_warrior_name() -> String:
